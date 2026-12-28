@@ -131,7 +131,6 @@ a:hover {
 .copy,
 .prose p {
   color: var(--muted);
-  max-width: 62ch;
 }
 
 .copy + .copy,
@@ -996,10 +995,6 @@ a:hover {
   font-weight: 700;
   line-height: 1.32;
   letter-spacing: 0.008em;
-}
-
-.notes-wrap {
-  max-width: 720px;
 }
 
 .band-notes {
