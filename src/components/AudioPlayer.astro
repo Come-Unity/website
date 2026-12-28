@@ -178,6 +178,17 @@ const platforms = SUBSCRIBE.filter((item) => item.name !== "RSS");
     audio.addEventListener("volumechange", sync);
     audio.addEventListener("ended", sync);
     sync();
+
+    const shouldPlay = new URLSearchParams(window.location.search).get("play") === "1";
+    if (shouldPlay) {
+      const startPlayback = () => {
+        void audio.play().catch(() => {
+          playBtn?.focus();
+        });
+      };
+      if (audio.readyState >= 2) startPlayback();
+      else audio.addEventListener("canplay", startPlayback, { once: true });
+    }
   }
 
   document.querySelectorAll<HTMLElement>("[data-audio-player]").forEach(enhance);

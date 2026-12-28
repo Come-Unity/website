@@ -31,7 +31,7 @@ export const SUBSCRIBE = [
 
 export const NAV = [
   { href: "/episodes", label: "Episodes" },
-  { href: "/hosts", label: "Hosts" },
+  { href: "/#hosts", label: "Hosts" },
   { href: "/recommend", label: "Recommend" },
 ] as const;
 

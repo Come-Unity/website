@@ -97,6 +97,9 @@ if (!(await exists(hostBio)) && !(await exists(hostBioFlat))) {
 if ((await exists(path.join(dist, "hosts", "carey-bailey", "index.html"))) || (await exists(path.join(dist, "hosts", "zybrena-porter", "index.html")))) {
   fail("Emeritus hosts should not have bio pages yet");
 }
+if ((await exists(path.join(dist, "hosts", "index.html"))) || (await exists(path.join(dist, "hosts.html")))) {
+  fail("The separate /hosts landing page should be removed");
+}
 
 const htmlFiles = (await exists(dist))
   ? (await walk(dist)).filter((file) => file.endsWith(".html"))
@@ -116,6 +119,9 @@ for (const file of htmlFiles) {
   }
   if (html.includes("listen.come-unity.us")) {
     fail(`Found listen.come-unity.us in ${path.relative(dist, file)}`);
+  }
+  if (html.includes('href="/hosts"') || html.includes("href='/hosts'")) {
+    fail(`Found a link to the removed /hosts page in ${path.relative(dist, file)}`);
   }
   if (/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/i.test(html)) {
     fail(`Found empty show-note paragraph in ${path.relative(dist, file)}`);

@@ -8,6 +8,10 @@ interface Props {
 
 const { overlay = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => {
+  const hrefPath = href.split("#")[0] || "/";
+  return hrefPath !== "/" && (path === hrefPath || path.startsWith(`${hrefPath}/`));
+};
 ---
 
 <header class:list={["site-header", overlay && "is-overlay"]} data-header>
@@ -36,7 +40,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
     <nav class="nav" id="site-nav" aria-label="Primary">
       {
         NAV.map((item) => (
-          <a href={item.href} aria-current={path === item.href || path.startsWith(`${item.href}/`) ? "page" : undefined}>
+          <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
             {item.label}
           </a>
         ))

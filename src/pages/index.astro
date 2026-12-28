@@ -2,12 +2,15 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BrandIcon from "../components/BrandIcon.astro";
 import Icon from "../components/Icon.astro";
+import GuestStrip from "../components/GuestStrip.astro";
 import { getEpisodes, formatEpisodeDate } from "../lib/rss";
 import { HOSTS } from "../data/hosts";
+import { guestsFromEpisodes } from "../data/guests";
 import { SITE, SUBSCRIBE } from "../lib/site";
 
 const episodes = await getEpisodes();
-const recent = episodes.slice(0, 4);
+const recent = episodes.slice(0, 3);
+const guests = guestsFromEpisodes(episodes);
 const spotify = SUBSCRIBE.find((item) => item.name === "Spotify");
 const apple = SUBSCRIBE.find((item) => item.name === "Apple Podcasts");
 const youtube = SUBSCRIBE.find((item) => item.name === "YouTube");
@@ -154,40 +157,46 @@ const jsonLd = {
       <div class="episode-stack">
         {
           recent.map((episode) => (
-            <a class="episode-row" href={`/episodes/${episode.slug}`}>
-              <img
-                src={episode.artworkUrl}
-                alt=""
-                width="800"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <div>
-                <h3 class="episode-title">{episode.title}</h3>
-                <p class="episode-excerpt">{episode.descriptionText}</p>
-                <p class="episode-meta">
-                  <span>
-                    <Icon name="calendar" />
-                    {formatEpisodeDate(episode.pubDate)}
-                  </span>
-                  <span>
-                    <Icon name="clock" />
-                    {episode.durationLabel}
-                  </span>
-                </p>
-              </div>
-              <span class="play-round" aria-hidden="true">
+            <article class="episode-row">
+              <a class="episode-row-main" href={`/episodes/${episode.slug}`}>
+                <img
+                  src={episode.artworkUrl}
+                  alt=""
+                  width="800"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div>
+                  <h3 class="episode-title">{episode.title}</h3>
+                  <p class="episode-excerpt">{episode.descriptionText}</p>
+                  <p class="episode-meta">
+                    <span>
+                      <Icon name="calendar" />
+                      {formatEpisodeDate(episode.pubDate)}
+                    </span>
+                    <span>
+                      <Icon name="clock" />
+                      {episode.durationLabel}
+                    </span>
+                  </p>
+                </div>
+              </a>
+              <a
+                class="play-round"
+                href={`/episodes/${episode.slug}?play=1`}
+                aria-label={`Play ${episode.title}`}
+              >
                 <Icon name="play" class="icon-play" />
-              </span>
-            </a>
+              </a>
+            </article>
           ))
         }
       </div>
     </div>
   </section>
 
-  <section class="hosts-join">
+  <section class="hosts-join" id="hosts">
     <div class="wrap">
       <h2 class="section-title">Meet the Hosts</h2>
       <div class="host-polaroids">
@@ -235,12 +244,7 @@ const jsonLd = {
         Carey Bailey and Zybrena Porter are founding co-hosts, emeritus. They helped launch the show
         and co-hosted the first 12 episodes.
       </p>
-      <p style="margin-top: 1.2rem;">
-        <a class="text-arrow text-arrow-light" href="/hosts">
-          Read more about the hosts
-          <Icon name="arrow-right" />
-        </a>
-      </p>
+      <GuestStrip guests={guests} />
 
       <div class="join-block">
         <h2 class="section-title">Come join us!</h2>
