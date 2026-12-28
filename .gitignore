@@ -1,0 +1,23 @@
+# build
+dist/
+.astro/
+
+# deps
+node_modules/
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs / os
+npm-debug.log*
+.DS_Store
+
+# generated display variants of the verified polaroid assets
+public/images/host-*-polaroid-cutout.png
+
+# playwright
+/tmp/
+playwright-report/
+test-results/

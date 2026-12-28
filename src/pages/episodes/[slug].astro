@@ -1,0 +1,136 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AudioPlayer from "../../components/AudioPlayer.astro";
+import SubscribeLinks from "../../components/SubscribeLinks.astro";
+import {
+  adjacentEpisodes,
+  formatEpisodeDate,
+  getEpisodes,
+  type Episode,
+} from "../../lib/rss";
+import { SITE, absoluteUrl } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const episodes = await getEpisodes();
+  return episodes.map((episode) => ({
+    params: { slug: episode.slug },
+    props: { episode, episodes },
+  }));
+}
+
+interface Props {
+  episode: Episode;
+  episodes: Episode[];
+}
+
+const { episode, episodes } = Astro.props;
+const { newer, older } = adjacentEpisodes(episodes, episode.slug);
+const pageUrl = absoluteUrl(`/episodes/${episode.slug}`);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "PodcastEpisode",
+  name: episode.title,
+  description: episode.descriptionText,
+  datePublished: episode.pubDateIso,
+  url: pageUrl,
+  image: episode.artworkUrl,
+  timeRequired: episode.durationSeconds ? `PT${episode.durationSeconds}S` : undefined,
+  associatedMedia: {
+    "@type": "MediaObject",
+    contentUrl: episode.audioUrl,
+    encodingFormat: episode.audioType,
+  },
+  partOfSeries: {
+    "@type": "PodcastSeries",
+    name: SITE.name,
+    url: SITE.url,
+    webFeed: SITE.rss,
+  },
+};
+---
+
+<BaseLayout
+  title={episode.title}
+  description={episode.descriptionText.slice(0, 160)}
+  canonicalPath={`/episodes/${episode.slug}`}
+  image={episode.artworkUrl}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="wrap episode-detail">
+      <img
+        class="episode-art"
+        src={episode.artworkUrl}
+        alt={`Artwork for ${episode.title}`}
+        width="1400"
+        height="1400"
+      />
+      <div>
+        <span class="badge">{episode.badge}</span>
+        <h1>{episode.title}</h1>
+        <p class="meta">
+          {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
+        </p>
+        <AudioPlayer src={episode.audioUrl} type={episode.audioType} title={episode.title} variant="full" />
+        <p class="cta-row" style="margin-top: 1rem;">
+          <button class="btn btn-secondary" type="button" data-copy-link data-url={pageUrl}>
+            Copy link
+          </button>
+          <a class="btn btn-primary" href="/episodes">All episodes</a>
+        </p>
+        <p class="form-status" data-copy-status hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0;">
+    <div class="wrap">
+      <h2>Show notes</h2>
+      <div class="show-notes" set:html={episode.descriptionHtml} />
+
+      <h2 style="margin-top: 2.2rem;">Subscribe</h2>
+      <SubscribeLinks />
+
+      <nav class="pager" aria-label="Episode navigation">
+        {
+          older ? (
+            <a href={`/episodes/${older.slug}`}>← Previous: {older.title}</a>
+          ) : (
+            <span></span>
+          )
+        }
+        {
+          newer ? (
+            <a href={`/episodes/${newer.slug}`}>Next: {newer.title} →</a>
+          ) : (
+            <span></span>
+          )
+        }
+      </nav>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-copy-link]");
+  const status = document.querySelector<HTMLElement>("[data-copy-status]");
+  button?.addEventListener("click", async () => {
+    const url = button.dataset.url ?? window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      if (status) {
+        status.hidden = false;
+        status.dataset.kind = "success";
+        status.textContent = "Link copied.";
+      }
+    } catch {
+      if (status) {
+        status.hidden = false;
+        status.dataset.kind = "error";
+        status.textContent = "Could not copy the link. Copy it from the address bar instead.";
+      }
+    }
+  });
+</script>
