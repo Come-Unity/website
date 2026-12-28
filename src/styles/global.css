@@ -305,6 +305,7 @@ a:hover {
 .hero-lockup {
   position: relative;
   width: 100%;
+  container-type: inline-size;
 }
 
 .hero-copy h1 {
@@ -319,11 +320,12 @@ a:hover {
 .hero .tagline {
   position: absolute;
   left: 1.1%;
-  top: 77.5%;
+  top: 81.222%;
+  transform: translateY(-50%);
   margin: 0;
-  max-width: 73%;
-  padding-right: 0.55rem;
-  font-size: clamp(1.05rem, 1.28vw, 1.32rem);
+  max-width: 76.5%;
+  padding-right: 0;
+  font-size: 4.96cqw;
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: 0.012em;
@@ -1471,9 +1473,11 @@ a:hover {
     position: static;
     left: auto;
     top: auto;
+    transform: none;
     margin: 0.7rem auto 0;
     max-width: none;
     padding-right: 0;
+    font-size: clamp(1.05rem, 1.28vw, 1.32rem);
     white-space: normal;
     text-align: center;
   }
