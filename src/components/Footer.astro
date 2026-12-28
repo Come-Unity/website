@@ -1,5 +1,14 @@
 ---
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
 import { SITE, SUBSCRIBE } from "../lib/site";
+
+const brandFor = (name: string) => {
+  if (name === "Spotify") return "spotify";
+  if (name === "YouTube") return "youtube";
+  if (name === "RSS") return "rss";
+  return "apple";
+};
 ---
 
 <footer class="site-footer">
@@ -15,30 +24,32 @@ import { SITE, SUBSCRIBE } from "../lib/site";
         decoding="async"
       />
       <p class="muted-light">{SITE.tagline}</p>
-      <p class="muted-light">
-        Write to us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-      </p>
+      <a class="email-link" href={`mailto:${SITE.email}`}>
+        <Icon name="mail" />
+        {SITE.email}
+      </a>
     </div>
     <div>
       <p><strong>Listen and subscribe</strong></p>
-      <p>
-        <a href={SITE.listen} rel="noopener noreferrer" target="_blank">Listen</a>
+      <div class="footer-platforms">
+        <a class="btn btn-on-dark" href={SITE.listen} rel="noopener noreferrer" target="_blank">Listen</a>
         {
           SUBSCRIBE.map((item) => (
-            <>
-              {" · "}
-              <a href={item.href} rel="noopener noreferrer" target="_blank">
-                {item.name}
-              </a>
-            </>
+            <a
+              class="icon-btn icon-btn-on-dark"
+              href={item.href}
+              rel="noopener noreferrer"
+              target="_blank"
+              aria-label={item.name}
+            >
+              <BrandIcon name={brandFor(item.name)} />
+            </a>
           ))
         }
-      </p>
-      <p>
+      </div>
+      <p class="footer-nav">
         <a href="/episodes">Episodes</a>
-        {" · "}
         <a href="/hosts">Hosts</a>
-        {" · "}
         <a href="/recommend">Recommend a guest</a>
       </p>
     </div>

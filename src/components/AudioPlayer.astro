@@ -1,4 +1,8 @@
 ---
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+import { SUBSCRIBE } from "../lib/site";
+
 interface Props {
   src: string;
   type?: string;
@@ -7,26 +11,66 @@ interface Props {
 
 const { src, type = "audio/mpeg", title } = Astro.props;
 const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
+const platforms = SUBSCRIBE.filter((item) => item.name !== "RSS");
 ---
 
-<div class="player" data-audio-player>
+<div class="player" data-audio-player data-title={title}>
   <audio id={playerId} preload="metadata" controls>
     <source src={src} type={type} />
     <a href={src}>Download {title}</a>
   </audio>
   <div class="player-ui" hidden>
-    <button class="player-play" type="button" data-play aria-label={`Play ${title}`}>
-      <svg data-icon-play viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
-      <svg data-icon-pause class="is-hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7V5zm6.6 0H17v14h-3.4V5z"></path></svg>
-    </button>
-    <div class="player-track">
-      <input data-seek type="range" min="0" max="1000" value="0" aria-label={`Seek ${title}`} />
-      <div class="player-times">
-        <span class="time" data-current>0:00</span>
-        <span class="time" data-duration>0:00</span>
+    <div class="player-main">
+      <button class="player-play" type="button" data-play aria-label={`Play ${title}`}>
+        <span data-icon-play><Icon name="play" class="icon-play" /></span>
+        <span data-icon-pause class="is-hidden"><Icon name="pause" /></span>
+      </button>
+      <div class="player-track">
+        <input data-seek type="range" min="0" max="1000" value="0" aria-label={`Seek ${title}`} />
+        <div class="player-times">
+          <span class="time" data-current>0:00</span>
+          <span class="time" data-duration>0:00</span>
+        </div>
       </div>
     </div>
-    <button class="speed-toggle" type="button" data-speed aria-label="Playback speed">1x</button>
+    <div class="player-controls">
+      <button class="icon-btn" type="button" data-skip="-15" aria-label="Skip back 15 seconds">
+        <Icon name="skip-back" />
+      </button>
+      <button class="icon-btn" type="button" data-skip="15" aria-label="Skip forward 15 seconds">
+        <Icon name="skip-forward" />
+      </button>
+      <button class="speed-toggle" type="button" data-speed aria-label="Playback speed">1x</button>
+      <div class="volume-control">
+        <button class="icon-btn" type="button" data-mute aria-label="Mute">
+          <span data-icon-volume><Icon name="volume" /></span>
+          <span data-icon-muted class="is-hidden"><Icon name="volume-off" /></span>
+        </button>
+        <input data-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+      </div>
+      <button class="icon-btn" type="button" data-share aria-label="Share this episode">
+        <Icon name="share" />
+      </button>
+      <div class="player-platforms">
+        {
+          platforms.map((item) => (
+            <a
+              class="icon-btn"
+              href={item.href}
+              rel="noopener noreferrer"
+              target="_blank"
+              aria-label={item.name}
+            >
+              <BrandIcon
+                name={
+                  item.name === "Spotify" ? "spotify" : item.name === "YouTube" ? "youtube" : "apple"
+                }
+              />
+            </a>
+          ))
+        }
+      </div>
+    </div>
   </div>
 </div>
 
@@ -52,20 +96,31 @@ const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
     audio.removeAttribute("controls");
     ui.hidden = false;
 
+    const title = root.dataset.title ?? "episode";
     const playBtn = root.querySelector<HTMLButtonElement>("[data-play]");
-    const playIcon = root.querySelector<SVGElement>("[data-icon-play]");
-    const pauseIcon = root.querySelector<SVGElement>("[data-icon-pause]");
+    const playIcon = root.querySelector<HTMLElement>("[data-icon-play]");
+    const pauseIcon = root.querySelector<HTMLElement>("[data-icon-pause]");
     const seek = root.querySelector<HTMLInputElement>("[data-seek]");
     const current = root.querySelector("[data-current]");
     const duration = root.querySelector("[data-duration]");
     const speedBtn = root.querySelector<HTMLButtonElement>("[data-speed]");
+    const muteBtn = root.querySelector<HTMLButtonElement>("[data-mute]");
+    const volumeIcon = root.querySelector<HTMLElement>("[data-icon-volume]");
+    const mutedIcon = root.querySelector<HTMLElement>("[data-icon-muted]");
+    const volume = root.querySelector<HTMLInputElement>("[data-volume]");
+    const shareBtn = root.querySelector<HTMLButtonElement>("[data-share]");
     let speedIndex = 0;
 
     const sync = () => {
       const playing = !audio.paused;
-      if (playBtn) playBtn.setAttribute("aria-label", playing ? `Pause ${audio.getAttribute("data-title") ?? "episode"}` : playBtn.getAttribute("aria-label") ?? "Play");
+      playBtn?.setAttribute("aria-label", playing ? `Pause ${title}` : `Play ${title}`);
       playIcon?.classList.toggle("is-hidden", playing);
       pauseIcon?.classList.toggle("is-hidden", !playing);
+      const muted = audio.muted || audio.volume === 0;
+      muteBtn?.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+      volumeIcon?.classList.toggle("is-hidden", muted);
+      mutedIcon?.classList.toggle("is-hidden", !muted);
+      if (volume) volume.value = String(audio.muted ? 0 : audio.volume);
       if (current) current.textContent = formatTime(audio.currentTime);
       if (duration) duration.textContent = formatTime(audio.duration || 0);
       if (seek && audio.duration) {
@@ -90,11 +145,37 @@ const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
       audio.playbackRate = rate;
       speedBtn.textContent = `${rate}x`;
     });
+    root.querySelectorAll<HTMLButtonElement>("[data-skip]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const delta = Number(button.dataset.skip ?? 0);
+        audio.currentTime = Math.min(Math.max(audio.currentTime + delta, 0), audio.duration || 0);
+      });
+    });
+    muteBtn?.addEventListener("click", () => {
+      audio.muted = !audio.muted;
+      if (!audio.muted && audio.volume === 0) audio.volume = 0.8;
+      sync();
+    });
+    volume?.addEventListener("input", () => {
+      audio.volume = Number(volume.value);
+      audio.muted = audio.volume === 0;
+      sync();
+    });
+    shareBtn?.addEventListener("click", async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.share) await navigator.share({ title, url });
+        else await navigator.clipboard.writeText(url);
+      } catch {
+        /* Share cancelled. */
+      }
+    });
 
     audio.addEventListener("play", sync);
     audio.addEventListener("pause", sync);
     audio.addEventListener("timeupdate", sync);
     audio.addEventListener("loadedmetadata", sync);
+    audio.addEventListener("volumechange", sync);
     audio.addEventListener("ended", sync);
     sync();
   }

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
 import { getEpisodes, formatEpisodeDate } from "../../lib/rss";
 import { SITE } from "../../lib/site";
 
@@ -21,42 +22,39 @@ const jsonLd = {
   canonicalPath="/episodes"
   jsonLd={jsonLd}
 >
-  <section class="page-intro">
+  <section class="page-intro page-intro-compact">
     <div class="wrap">
       <h1 class="page-title">Episodes</h1>
       <p class="lede">
         Search by title or show notes, or filter by season and year. All {episodes.length} episodes
-        are listed below. You can also listen at
-        <a class="text-link" href={SITE.listen}>listen.come-unity.us</a>.
+        are listed below.
       </p>
 
       <form class="filters" data-episode-filters>
         <label class="search-field">
-          <span class="meta">Search episodes</span>
+          <Icon name="search" />
+          <span class="sr-only">Search episodes</span>
           <input
             type="search"
             name="q"
-            placeholder="Search titles and show notes"
+            placeholder="Search episodes"
             autocomplete="off"
           />
         </label>
-        <div class="filter-pills" role="group" aria-label="Filter episodes">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="season-1" aria-pressed="false">Season 1</button>
-          <button type="button" data-filter="historical" aria-pressed="false">Historical (2020)</button>
-          {
-            years.map((year) => (
-              <button type="button" data-filter={`year-${year}`} aria-pressed="false">
-                {year}
-              </button>
-            ))
-          }
-        </div>
+        <label class="filter-select">
+          <span class="sr-only">Filter episodes</span>
+          <select data-filter-select>
+            <option value="all">All episodes</option>
+            <option value="season-1">Season 1</option>
+            <option value="historical">Historical (2020)</option>
+            {years.map((year) => <option value={`year-${year}`}>{year}</option>)}
+          </select>
+        </label>
       </form>
     </div>
   </section>
 
-  <section class="band band-ivory" style="padding-top: 0.4rem;">
+  <section class="band band-ivory band-compact">
     <div class="wrap">
       <div class="empty-state" data-empty>
         <p>No episodes match that search. Try another title, phrase, or filter.</p>
@@ -83,19 +81,23 @@ const jsonLd = {
                 />
               </a>
               <div>
-                <p class="episode-kicker">
-                  {episode.badge} · {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
-                </p>
                 <h2 class="episode-title">
                   <a href={`/episodes/${episode.slug}`}>{episode.title}</a>
                 </h2>
-                <p class="episode-excerpt">
-                  {episode.descriptionText.slice(0, 180)}
-                  {episode.descriptionText.length > 180 ? "…" : ""}
+                <p class="episode-excerpt">{episode.descriptionText}</p>
+                <p class="episode-meta">
+                  <span>
+                    <Icon name="calendar" />
+                    {formatEpisodeDate(episode.pubDate)}
+                  </span>
+                  <span>
+                    <Icon name="clock" />
+                    {episode.durationLabel}
+                  </span>
                 </p>
               </div>
               <a class="play-round" href={`/episodes/${episode.slug}`} aria-label={`Open ${episode.title}`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
+                <Icon name="play" class="icon-play" />
               </a>
             </article>
           ))
@@ -108,22 +110,19 @@ const jsonLd = {
 <script>
   const form = document.querySelector<HTMLFormElement>("[data-episode-filters]");
   const search = form?.querySelector<HTMLInputElement>('input[type="search"]');
-  const buttons = [...(form?.querySelectorAll<HTMLButtonElement>("[data-filter]") ?? [])];
+  const select = form?.querySelector<HTMLSelectElement>("[data-filter-select]");
   const items = [...document.querySelectorAll<HTMLElement>("[data-episode]")];
   const empty = document.querySelector<HTMLElement>("[data-empty]");
-  let active = "all";
 
   function apply() {
     const query = (search?.value ?? "").trim().toLowerCase();
+    const active = select?.value ?? "all";
     let visible = 0;
     for (const item of items) {
       const matchesQuery = !query || (item.dataset.search ?? "").includes(query);
       const kind = item.dataset.kind;
       const year = item.dataset.year;
-      const matchesFilter =
-        active === "all" ||
-        active === kind ||
-        active === `year-${year}`;
+      const matchesFilter = active === "all" || active === kind || active === `year-${year}`;
       const show = matchesQuery && matchesFilter;
       item.hidden = !show;
       if (show) visible += 1;
@@ -131,14 +130,7 @@ const jsonLd = {
     empty?.classList.toggle("is-visible", visible === 0);
   }
 
-  buttons.forEach((button) => {
-    button.addEventListener("click", () => {
-      active = button.dataset.filter ?? "all";
-      buttons.forEach((item) => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
-      apply();
-    });
-  });
-
+  select?.addEventListener("change", apply);
   search?.addEventListener("input", apply);
   form?.addEventListener("submit", (event) => {
     event.preventDefault();

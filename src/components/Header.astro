@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 import { NAV } from "../lib/site";
 
 interface Props {
@@ -28,8 +29,9 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
         height="229"
       />
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      Menu
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span data-icon-menu><Icon name="menu" /></span>
+      <span data-icon-close class="is-hidden"><Icon name="close" /></span>
     </button>
     <nav class="nav" id="site-nav" aria-label="Primary">
       {
@@ -45,13 +47,18 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 <script>
   const header = document.querySelector<HTMLElement>("[data-header]");
-  const toggle = document.querySelector(".nav-toggle");
+  const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
   const nav = document.querySelector("#site-nav");
+  const menuIcon = toggle?.querySelector("[data-icon-menu]");
+  const closeIcon = toggle?.querySelector("[data-icon-close]");
 
   toggle?.addEventListener("click", () => {
     const open = nav?.classList.toggle("is-open");
     header?.classList.toggle("is-open", Boolean(open));
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuIcon?.classList.toggle("is-hidden", Boolean(open));
+    closeIcon?.classList.toggle("is-hidden", !open);
   });
 
   if (header?.classList.contains("is-overlay")) {

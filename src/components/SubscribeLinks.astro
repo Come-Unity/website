@@ -1,13 +1,27 @@
 ---
+import BrandIcon from "./BrandIcon.astro";
 import { SITE, SUBSCRIBE } from "../lib/site";
+
+const brandFor = (name: string) => {
+  if (name === "Spotify") return "spotify";
+  if (name === "YouTube") return "youtube";
+  if (name === "RSS") return "rss";
+  return "apple";
+};
 ---
 
 <div class="subscribe-row">
-  <a href={SITE.listen} rel="noopener noreferrer" target="_blank">Listen</a>
+  <a class="btn btn-secondary" href={SITE.listen} rel="noopener noreferrer" target="_blank">Listen</a>
   {
     SUBSCRIBE.map((item) => (
-      <a href={item.href} rel="noopener noreferrer" target="_blank">
-        {item.name}
+      <a
+        class="icon-btn"
+        href={item.href}
+        rel="noopener noreferrer"
+        target="_blank"
+        aria-label={item.name}
+      >
+        <BrandIcon name={brandFor(item.name)} />
       </a>
     ))
   }
