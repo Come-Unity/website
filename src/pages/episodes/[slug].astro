@@ -60,6 +60,12 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <section class="page-intro page-intro-compact">
+    <div class="wrap">
+      <a class="breadcrumb" href="/episodes">
+        <Icon name="arrow-left" />
+        All episodes
+      </a>
+    </div>
     <div class="wrap episode-detail">
       <img
         class="episode-art"
@@ -84,12 +90,6 @@ const jsonLd = {
           </span>
         </p>
         <AudioPlayer src={episode.audioUrl} type={episode.audioType} title={episode.title} />
-        <p class="cta-row">
-          <a class="text-arrow" href="/episodes">
-            All episodes
-            <Icon name="arrow-right" />
-          </a>
-        </p>
       </div>
     </div>
   </section>
@@ -99,31 +99,34 @@ const jsonLd = {
       <h2 class="notes-title">Show notes</h2>
       <div class="show-notes" set:html={episode.descriptionHtml} />
 
-      <h2 class="notes-title">Subscribe</h2>
-      <SubscribeLinks />
-
-      <nav class="pager" aria-label="Episode navigation">
-        {
-          older ? (
-            <a class="text-arrow" href={`/episodes/${older.slug}`}>
-              <Icon name="arrow-left" />
-              Previous
-            </a>
-          ) : (
-            <span></span>
-          )
-        }
-        {
-          newer ? (
-            <a class="text-arrow" href={`/episodes/${newer.slug}`}>
-              Next
-              <Icon name="arrow-right" />
-            </a>
-          ) : (
-            <span></span>
-          )
-        }
-      </nav>
+      <div class="episode-foot">
+        <div>
+          <h2 class="notes-title">Subscribe</h2>
+          <SubscribeLinks />
+        </div>
+        <nav class="pager" aria-label="Episode navigation">
+          {
+            older ? (
+              <a class="pager-btn" href={`/episodes/${older.slug}`}>
+                <Icon name="arrow-left" />
+                Previous
+              </a>
+            ) : (
+              <span></span>
+            )
+          }
+          {
+            newer ? (
+              <a class="pager-btn" href={`/episodes/${newer.slug}`}>
+                Next
+                <Icon name="arrow-right" />
+              </a>
+            ) : (
+              <span></span>
+            )
+          }
+        </nav>
+      </div>
     </div>
   </section>
 </BaseLayout>

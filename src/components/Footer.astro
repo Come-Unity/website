@@ -13,30 +13,40 @@ const brandFor = (name: string) => {
 
 <footer class="site-footer">
   <div class="wrap footer-grid">
-    <div>
-      <img
-        class="wordmark"
-        src="/images/logo-wordmark-white.png"
-        alt="Come, Unity"
-        width="495"
-        height="229"
-        loading="lazy"
-        decoding="async"
-      />
+    <div class="footer-brand">
+      <a class="footer-lockup" href="/" aria-label="Come, Unity home">
+        <img
+          class="icon"
+          src="/images/icon-heart-handshake.webp"
+          alt=""
+          width="96"
+          height="80"
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="wordmark"
+          src="/images/logo-wordmark-white.png"
+          alt="Come, Unity"
+          width="495"
+          height="229"
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
       <p class="muted-light">{SITE.tagline}</p>
       <a class="email-link" href={`mailto:${SITE.email}`}>
         <Icon name="mail" />
         {SITE.email}
       </a>
     </div>
-    <div>
-      <p><strong>Listen and subscribe</strong></p>
+    <div class="footer-aside">
+      <p class="footer-kicker">Listen and subscribe</p>
       <div class="footer-platforms">
-        <a class="btn btn-on-dark" href="/episodes">Listen</a>
         {
           SUBSCRIBE.map((item) => (
             <a
-              class="platform-btn platform-btn-on-dark"
+              class="footer-platform"
               href={item.href}
               rel="noopener noreferrer"
               target="_blank"

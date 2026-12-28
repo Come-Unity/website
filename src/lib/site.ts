@@ -1,9 +1,9 @@
 export const SITE = {
   name: "Come, Unity",
   title: "Come, Unity",
-  tagline: "Building community in the Arizona East Valley.",
+  tagline: "A podcast for bridging divides.",
   description:
-    "Come, Unity is a community-building podcast in the Arizona East Valley. We invite unity and understanding through genuine, heartfelt conversation.",
+    "Come, Unity is a podcast for bridging divides. We invite unity and understanding through genuine, heartfelt conversation.",
   url: "https://come-unity.us",
   email: "comeunitypodcast@gmail.com",
   rss: "https://anchor.fm/s/e9c0b7d4/podcast/rss",

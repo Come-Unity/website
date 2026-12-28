@@ -1,6 +1,6 @@
 # Come, Unity Website
 
-Official website for [come-unity.us](https://come-unity.us) — *Building community in the Arizona East Valley.*
+Official website for [come-unity.us](https://come-unity.us) — *A podcast for bridging divides.*
 
 This is the v2 site: a warm editorial redesign of the home, episodes, hosts, and recommend pages. Episode pages are generated from the podcast RSS feed at build time.
 
