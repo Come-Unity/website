@@ -1,8 +1,9 @@
 ---
-import { SUBSCRIBE } from "../lib/site";
+import { SITE, SUBSCRIBE } from "../lib/site";
 ---
 
 <div class="subscribe-row">
+  <a href={SITE.listen} rel="noopener noreferrer" target="_blank">Listen</a>
   {
     SUBSCRIBE.map((item) => (
       <a href={item.href} rel="noopener noreferrer" target="_blank">

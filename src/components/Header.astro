@@ -1,10 +1,15 @@
 ---
 import { NAV } from "../lib/site";
 
+interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 ---
 
-<header class="site-header">
+<header class:list={["site-header", overlay && "is-overlay"]} data-header>
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="Come, Unity home">
       <img
@@ -16,9 +21,9 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
       />
       <img
         class="wordmark"
-        src="/images/logo-wordmark-black.png"
+        src="/images/logo-wordmark-white.png"
         alt="Come, Unity"
-        width="496"
+        width="495"
         height="229"
       />
     </a>
@@ -38,10 +43,21 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 </header>
 
 <script>
+  const header = document.querySelector<HTMLElement>("[data-header]");
   const toggle = document.querySelector(".nav-toggle");
   const nav = document.querySelector("#site-nav");
+
   toggle?.addEventListener("click", () => {
     const open = nav?.classList.toggle("is-open");
+    header?.classList.toggle("is-open", Boolean(open));
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
   });
+
+  if (header?.classList.contains("is-overlay")) {
+    const onScroll = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 24);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
 </script>

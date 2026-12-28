@@ -14,17 +14,17 @@ import { SITE, SUBSCRIBE } from "../lib/site";
       />
       <p class="muted-light">{SITE.tagline}</p>
       <p class="muted-light">
-        Prefer email? Write to us at{" "}
-        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+        Write to us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
       </p>
     </div>
     <div>
       <p><strong>Listen and subscribe</strong></p>
       <p>
+        <a href={SITE.listen} rel="noopener noreferrer" target="_blank">Listen</a>
         {
-          SUBSCRIBE.map((item, index) => (
+          SUBSCRIBE.map((item) => (
             <>
-              {index > 0 && " · "}
+              {" · "}
               <a href={item.href} rel="noopener noreferrer" target="_blank">
                 {item.name}
               </a>
@@ -34,8 +34,10 @@ import { SITE, SUBSCRIBE } from "../lib/site";
       </p>
       <p>
         <a href="/episodes">Episodes</a>
-        · <a href="/hosts">Hosts</a>
-        · <a href="/recommend">Recommend a guest</a>
+        {" · "}
+        <a href="/hosts">Hosts</a>
+        {" · "}
+        <a href="/recommend">Recommend a guest</a>
       </p>
     </div>
   </div>

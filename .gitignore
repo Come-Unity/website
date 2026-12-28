@@ -8,7 +8,6 @@ node_modules/
 # env
 .env
 .env.*
-!.env.example
 
 # logs / os
 npm-debug.log*
@@ -16,6 +15,7 @@ npm-debug.log*
 
 # generated display variants of the verified polaroid assets
 public/images/host-*-polaroid-cutout.png
+public/images/og-default.jpg
 
 # playwright
 /tmp/

@@ -20,6 +20,18 @@ const EXPECTED_SLUGS = [
   "historical-episode-1-getting-the-conversation-started",
 ];
 
+const REQUIRED_ASSETS = [
+  "media/hero-microphone-loop-1920.mp4",
+  "media/hero-microphone-loop-1280.webm",
+  "media/faces-collage-loop-1920.mp4",
+  "images/hero-microphone-still-2048.jpg",
+  "images/faces-collage-still-1920x1080.jpg",
+  "images/social-share-og-1200x630.jpg",
+  "images/host-ben-williams-photo-1600.jpg",
+  "images/host-carey-bailey-photo.jpg",
+  "images/host-zybrena-porter-photo-1440.jpg",
+];
+
 const failures = [];
 
 function fail(message) {
@@ -55,6 +67,12 @@ if (
   fail("sitemap-index.xml or sitemap.xml is missing from dist.");
 }
 
+for (const asset of REQUIRED_ASSETS) {
+  if (!(await exists(path.join(dist, asset)))) {
+    fail(`Missing media asset: ${asset}`);
+  }
+}
+
 for (const slug of EXPECTED_SLUGS) {
   const dirFile = path.join(dist, "episodes", slug, "index.html");
   const flatFile = path.join(dist, "episodes", `${slug}.html`);
@@ -68,6 +86,7 @@ const htmlFiles = (await exists(dist))
   : [];
 
 const hrefs = [];
+let sawListenLink = false;
 for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
   if (html.includes("urldefense.com")) {
@@ -76,11 +95,21 @@ for (const file of htmlFiles) {
   if (html.includes('href="www.gilbertacf.org"') || html.includes("href='www.gilbertacf.org'")) {
     fail(`Found bare href="www.gilbertacf.org" in ${path.relative(dist, file)}`);
   }
+  if (/Fraunces|turnstile|resend|cloudflare pages/i.test(html)) {
+    fail(`Found retired v1/hosting markup in ${path.relative(dist, file)}`);
+  }
+  if (html.includes("https://listen.come-unity.us/")) {
+    sawListenLink = true;
+  }
 
-  const matches = html.matchAll(/\b(?:href|src)=["']([^"']+)["']/g);
+  const matches = html.matchAll(/\b(?:href|src|poster)=["']([^"']+)["']/g);
   for (const match of matches) {
     hrefs.push({ file, url: match[1] });
   }
+}
+
+if (!sawListenLink) {
+  fail("Expected at least one link to https://listen.come-unity.us/");
 }
 
 for (const { file, url } of hrefs) {
@@ -98,8 +127,6 @@ for (const { file, url } of hrefs) {
   const resolved = url.startsWith("/")
     ? url.split("#")[0].split("?")[0]
     : `/${path.posix.normalize(path.posix.join(path.dirname(path.relative(dist, file)).replaceAll("\\", "/"), url))}`;
-
-  if (resolved.startsWith("/api/")) continue;
 
   const candidates = [];
   if (resolved === "/" || resolved === "") {
@@ -124,5 +151,5 @@ if (failures.length) {
 }
 
 console.log(
-  `Build verification passed: ${EXPECTED_SLUGS.length} episode pages, cleaned show notes, robots.txt, sitemap, and internal links.`,
+  `Build verification passed: ${EXPECTED_SLUGS.length} episode pages, cleaned show notes, robots.txt, sitemap, media, and internal links.`,
 );

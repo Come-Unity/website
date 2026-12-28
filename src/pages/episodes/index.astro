@@ -21,12 +21,13 @@ const jsonLd = {
   canonicalPath="/episodes"
   jsonLd={jsonLd}
 >
-  <section class="page-hero">
+  <section class="page-intro">
     <div class="wrap">
-      <h1>Episodes</h1>
+      <h1 class="page-title">Episodes</h1>
       <p class="lede">
         Search by title or show notes, or filter by season and year. All {episodes.length} episodes
-        are listed below.
+        are listed below. You can also listen at
+        <a class="text-link" href={SITE.listen}>listen.come-unity.us</a>.
       </p>
 
       <form class="filters" data-episode-filters>
@@ -52,16 +53,20 @@ const jsonLd = {
           }
         </div>
       </form>
+    </div>
+  </section>
 
-      <div class="card empty-state" data-empty>
+  <section class="band band-ivory" style="padding-top: 0.4rem;">
+    <div class="wrap">
+      <div class="empty-state" data-empty>
         <p>No episodes match that search. Try another title, phrase, or filter.</p>
       </div>
 
-      <div class="episode-list">
+      <div class="episode-index">
         {
           episodes.map((episode) => (
             <article
-              class="card episode-list-item"
+              class="episode-index-item"
               data-episode
               data-kind={episode.kind}
               data-year={String(episode.year)}
@@ -71,15 +76,20 @@ const jsonLd = {
                 <img src={episode.artworkUrl} alt="" width="1400" height="1400" />
               </a>
               <div>
-                <span class="badge">{episode.badge}</span>
-                <h2 style="font-size: 1.3rem; margin: 0.4rem 0;">
+                <p class="episode-kicker">
+                  {episode.badge} · {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
+                </p>
+                <h2 class="episode-title">
                   <a href={`/episodes/${episode.slug}`}>{episode.title}</a>
                 </h2>
-                <p class="meta">
-                  {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
+                <p class="episode-excerpt">
+                  {episode.descriptionText.slice(0, 180)}
+                  {episode.descriptionText.length > 180 ? "…" : ""}
                 </p>
-                <p>{episode.descriptionText.slice(0, 180)}{episode.descriptionText.length > 180 ? "…" : ""}</p>
               </div>
+              <a class="play-round" href={`/episodes/${episode.slug}`} aria-label={`Open ${episode.title}`}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
+              </a>
             </article>
           ))
         }

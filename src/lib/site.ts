@@ -7,6 +7,7 @@ export const SITE = {
   url: "https://come-unity.us",
   email: "comeunitypodcast@gmail.com",
   rss: "https://anchor.fm/s/e9c0b7d4/podcast/rss",
+  listen: "https://listen.come-unity.us/",
   locale: "en_US",
 } as const;
 
@@ -20,12 +21,12 @@ export const SUBSCRIBE = [
     href: "https://open.spotify.com/show/6lcSUNqB6woox67oK9MRI7",
   },
   {
-    name: "RSS",
-    href: "https://anchor.fm/s/e9c0b7d4/podcast/rss",
-  },
-  {
     name: "YouTube",
     href: "https://www.youtube.com/@ComeUnityPodcast",
+  },
+  {
+    name: "RSS",
+    href: "https://anchor.fm/s/e9c0b7d4/podcast/rss",
   },
 ] as const;
 
@@ -44,4 +45,39 @@ export function absoluteUrl(path: string): string {
 export function pageTitle(title?: string): string {
   if (!title || title === SITE.name) return `${SITE.name} · ${SITE.tagline}`;
   return `${title} · ${SITE.name}`;
+}
+
+export function recommendMailto(kind: "recommend" | "self" = "recommend"): string {
+  const subject =
+    kind === "self"
+      ? "I would like to be a guest on Come, Unity"
+      : "Guest recommendation for Come, Unity";
+  const body =
+    kind === "self"
+      ? [
+          "Hello Come, Unity,",
+          "",
+          "I would like to be a guest on the podcast.",
+          "",
+          "My name:",
+          "Where I live in the East Valley:",
+          "A little about my story:",
+          "Why this conversation could help neighbors see one another more clearly:",
+          "The best way to reach me:",
+          "",
+        ].join("\n")
+      : [
+          "Hello Come, Unity,",
+          "",
+          "I would like to recommend a guest.",
+          "",
+          "My name:",
+          "Guest name:",
+          "Where they live or serve in the East Valley:",
+          "Their story, and why it would be a good fit:",
+          "How to reach them, if you know:",
+          "",
+        ].join("\n");
+
+  return `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

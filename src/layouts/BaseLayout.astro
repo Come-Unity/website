@@ -11,15 +11,17 @@ interface Props {
   image?: string;
   type?: "website" | "article";
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  overlayHeader?: boolean;
 }
 
 const {
   title,
   description = SITE.description,
   canonicalPath = Astro.url.pathname,
-  image = "/images/og-default.png",
+  image = "/images/social-share-og-1200x630.jpg",
   type = "website",
   jsonLd,
+  overlayHeader = false,
 } = Astro.props;
 
 const canonical = absoluteUrl(canonicalPath === "/" ? "/" : canonicalPath.replace(/\/$/, ""));
@@ -52,7 +54,7 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Source+Sans+3:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Radley:ital@0;1&display=swap"
       rel="stylesheet"
     />
     {
@@ -63,10 +65,22 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+    <Header overlay={overlayHeader} />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    <script>
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const pauseBackgroundVideos = () => {
+        if (!reduceMotion.matches) return;
+        document.querySelectorAll<HTMLVideoElement>("video[data-bg-video]").forEach((video) => {
+          video.pause();
+          video.removeAttribute("autoplay");
+        });
+      };
+      pauseBackgroundVideos();
+      reduceMotion.addEventListener("change", pauseBackgroundVideos);
+    </script>
   </body>
 </html>

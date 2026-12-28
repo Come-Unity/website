@@ -1,8 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { SITE } from "../lib/site";
-
-const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
+import { SITE, recommendMailto } from "../lib/site";
 ---
 
 <BaseLayout
@@ -10,129 +8,52 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? ""
   description="Recommend someone in the East Valley for Come, Unity, or nominate yourself as a guest."
   canonicalPath="/recommend"
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <h1>Recommend a guest</h1>
-      <p class="lede">
-        Come, Unity is built around neighbors. If you know someone in the Arizona East Valley whose
-        story would help us see each other with more complexity, compassion, and curiosity, we would
-        be grateful for the introduction. You are also welcome to nominate yourself.
-      </p>
-
-      <div class="card form-card">
-        <form class="form-grid" method="post" action="/api/recommend" data-recommend-form>
-          <div class="form-field">
-            <label for="name">Your Name</label>
-            <input id="name" name="name" type="text" required maxlength="100" autocomplete="name" />
-          </div>
-          <div class="form-field">
-            <label for="email">Your Email</label>
-            <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" />
-          </div>
-          <div class="form-field">
-            <label for="type">Type</label>
-            <select id="type" name="type" required>
-              <option value="recommend">Recommend a guest</option>
-              <option value="self">Be a guest myself</option>
-            </select>
-          </div>
-          <div class="form-field" data-guest-name-field>
-            <label for="guestName">Guest Name</label>
-            <input id="guestName" name="guestName" type="text" maxlength="120" />
-            <p class="hint">Optional when you are recommending someone else.</p>
-          </div>
-          <div class="form-field">
-            <label for="story">Tell us their story / why they'd be a great fit</label>
-            <textarea id="story" name="story" rows="7" required maxlength="5000"></textarea>
-          </div>
-          <div class="hp" aria-hidden="true">
-            <label for="company_website">Company website</label>
-            <input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-          {
-            turnstileSiteKey ? (
-              <div
-                class="cf-turnstile"
-                data-sitekey={turnstileSiteKey}
-                data-theme="light"
-              />
-            ) : (
-              <p class="fallback-note">
-                Bot protection will appear here once Cloudflare Turnstile is configured. Local preview
-                can still send the form if the recommend function is running.
-              </p>
-            )
-          }
-          <div>
-            <button class="btn btn-primary" type="submit">Send recommendation</button>
-          </div>
-          <p class="form-status" data-form-status hidden></p>
-        </form>
+  <section class="page-intro">
+    <div class="wrap recommend-panel">
+      <div>
+        <h1 class="page-title">Recommend a guest</h1>
+        <p class="lede">
+          Come, Unity is built around neighbors. If you know someone in the Arizona East Valley whose
+          story would help us see each other with more complexity, compassion, and curiosity, we would
+          be grateful for the introduction. You are also welcome to nominate yourself.
+        </p>
+        <p class="copy">Write to us at</p>
+        <a class="email-link" href={`mailto:${SITE.email}`} style="color: var(--brown-dark);">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5.8A1.8 1.8 0 0 1 4.8 4h14.4A1.8 1.8 0 0 1 21 5.8v12.4a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 18.2V5.8zm1.9.4 7.1 5.1 7.1-5.1H4.9zM19.2 8.3l-6.7 4.8a1 1 0 0 1-1.1 0L4.8 8.3v9.5h14.4V8.3z"></path>
+          </svg>
+          {SITE.email}
+        </a>
+        <p class="cta-row" style="margin-top: 1.6rem;">
+          <a class="btn btn-dark" href={recommendMailto("recommend")}>Recommend a guest</a>
+          <a class="btn btn-dark" href={recommendMailto("self")}>I would like to be a guest</a>
+        </p>
       </div>
-      <p class="fallback-note" style="margin-top: 1rem;">
-        Prefer email? Write to us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
-      </p>
+      <div>
+        <h2 class="section-title" style="font-size: clamp(1.7rem, 3vw, 2.3rem);">What to include</h2>
+        <ul class="prompt-list">
+          <li>
+            <strong>Your name</strong>
+            So we know who is writing.
+          </li>
+          <li>
+            <strong>The guest’s name</strong>
+            Or tell us if you are nominating yourself.
+          </li>
+          <li>
+            <strong>Where they live or serve</strong>
+            Gilbert, Mesa, Chandler, Queen Creek, or elsewhere in the East Valley.
+          </li>
+          <li>
+            <strong>Their story</strong>
+            A few sentences about why this conversation could help neighbors see one another more clearly.
+          </li>
+          <li>
+            <strong>How to reach them</strong>
+            An email or phone number, if you have permission to share it.
+          </li>
+        </ul>
+      </div>
     </div>
   </section>
 </BaseLayout>
-
-{
-  turnstileSiteKey && (
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-  )
-}
-
-<script>
-  const form = document.querySelector<HTMLFormElement>("[data-recommend-form]");
-  const type = document.querySelector<HTMLSelectElement>("#type");
-  const guestField = document.querySelector<HTMLElement>("[data-guest-name-field]");
-  const status = document.querySelector<HTMLElement>("[data-form-status]");
-
-  function syncGuestField() {
-    if (!guestField || !type) return;
-    guestField.hidden = type.value === "self";
-  }
-
-  type?.addEventListener("change", syncGuestField);
-  syncGuestField();
-
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!status) return;
-    status.hidden = false;
-    status.dataset.kind = "";
-    status.textContent = "Sending…";
-
-    const data = new FormData(form);
-    const payload = {
-      name: String(data.get("name") ?? ""),
-      email: String(data.get("email") ?? ""),
-      type: String(data.get("type") ?? ""),
-      guestName: String(data.get("guestName") ?? ""),
-      story: String(data.get("story") ?? ""),
-      company_website: String(data.get("company_website") ?? ""),
-      turnstileToken: String(data.get("cf-turnstile-response") ?? ""),
-    };
-
-    try {
-      const response = await fetch("/api/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = (await response.json()) as { ok?: boolean; error?: string };
-      if (!response.ok || !result.ok) {
-        status.dataset.kind = "error";
-        status.textContent = result.error || "Something went wrong. Please try again or email us.";
-        return;
-      }
-      status.dataset.kind = "success";
-      status.textContent = "Thank you. We received your note and will be in touch.";
-      form.reset();
-      syncGuestField();
-    } catch {
-      status.dataset.kind = "error";
-      status.textContent = "We could not send that just now. Please email comeunitypodcast@gmail.com.";
-    }
-  });
-</script>

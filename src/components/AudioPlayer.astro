@@ -3,56 +3,36 @@ interface Props {
   src: string;
   type?: string;
   title: string;
-  variant?: "compact" | "full";
 }
 
-const { src, type = "audio/mpeg", title, variant = "full" } = Astro.props;
+const { src, type = "audio/mpeg", title } = Astro.props;
 const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
-<div class="player" data-audio-player data-variant={variant}>
+<div class="player" data-audio-player>
   <audio id={playerId} preload="metadata" controls>
     <source src={src} type={type} />
     <a href={src}>Download {title}</a>
   </audio>
   <div class="player-ui" hidden>
-    <div class="player-row">
-      <button class="play" type="button" data-play aria-label={`Play ${title}`}>Play</button>
-      {
-        variant === "full" && (
-          <>
-            <button type="button" data-back aria-label="Skip back 15 seconds">
-              −15s
-            </button>
-            <button type="button" data-forward aria-label="Skip forward 30 seconds">
-              +30s
-            </button>
-          </>
-        )
-      }
-      <span class="time" data-current>0:00</span>
+    <button class="player-play" type="button" data-play aria-label={`Play ${title}`}>
+      <svg data-icon-play viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>
+      <svg data-icon-pause class="is-hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7V5zm6.6 0H17v14h-3.4V5z"></path></svg>
+    </button>
+    <div class="player-track">
       <input data-seek type="range" min="0" max="1000" value="0" aria-label={`Seek ${title}`} />
-      <span class="time" data-duration>0:00</span>
-    </div>
-    <div class="player-row" style="margin-top: 0.65rem;">
-      <span class="meta">Speed</span>
-      <div class="speed-group" role="group" aria-label="Playback speed">
-        <button type="button" data-speed="1" aria-pressed="true">1x</button>
-        <button type="button" data-speed="1.25" aria-pressed="false">1.25x</button>
-        <button type="button" data-speed="1.5" aria-pressed="false">1.5x</button>
-        {
-          variant === "full" && (
-            <button type="button" data-speed="2" aria-pressed="false">
-              2x
-            </button>
-          )
-        }
+      <div class="player-times">
+        <span class="time" data-current>0:00</span>
+        <span class="time" data-duration>0:00</span>
       </div>
     </div>
+    <button class="speed-toggle" type="button" data-speed aria-label="Playback speed">1x</button>
   </div>
 </div>
 
 <script>
+  const SPEEDS = [1, 1.25, 1.5, 2];
+
   function formatTime(seconds: number) {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
     const whole = Math.floor(seconds);
@@ -73,19 +53,25 @@ const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
     ui.hidden = false;
 
     const playBtn = root.querySelector<HTMLButtonElement>("[data-play]");
+    const playIcon = root.querySelector<SVGElement>("[data-icon-play]");
+    const pauseIcon = root.querySelector<SVGElement>("[data-icon-pause]");
     const seek = root.querySelector<HTMLInputElement>("[data-seek]");
     const current = root.querySelector("[data-current]");
     const duration = root.querySelector("[data-duration]");
-    const back = root.querySelector<HTMLButtonElement>("[data-back]");
-    const forward = root.querySelector<HTMLButtonElement>("[data-forward]");
-    const speeds = [...root.querySelectorAll<HTMLButtonElement>("[data-speed]")];
+    const speedBtn = root.querySelector<HTMLButtonElement>("[data-speed]");
+    let speedIndex = 0;
 
     const sync = () => {
-      if (playBtn) playBtn.textContent = audio.paused ? "Play" : "Pause";
+      const playing = !audio.paused;
+      if (playBtn) playBtn.setAttribute("aria-label", playing ? `Pause ${audio.getAttribute("data-title") ?? "episode"}` : playBtn.getAttribute("aria-label") ?? "Play");
+      playIcon?.classList.toggle("is-hidden", playing);
+      pauseIcon?.classList.toggle("is-hidden", !playing);
       if (current) current.textContent = formatTime(audio.currentTime);
       if (duration) duration.textContent = formatTime(audio.duration || 0);
       if (seek && audio.duration) {
-        seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+        const value = Math.round((audio.currentTime / audio.duration) * 1000);
+        seek.value = String(value);
+        seek.style.setProperty("--progress", `${value / 10}%`);
       }
     };
 
@@ -93,21 +79,16 @@ const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
       if (audio.paused) void audio.play();
       else audio.pause();
     });
-    back?.addEventListener("click", () => {
-      audio.currentTime = Math.max(0, audio.currentTime - 15);
-    });
-    forward?.addEventListener("click", () => {
-      audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 30);
-    });
     seek?.addEventListener("input", () => {
       if (!audio.duration) return;
       audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+      seek.style.setProperty("--progress", `${Number(seek.value) / 10}%`);
     });
-    speeds.forEach((button) => {
-      button.addEventListener("click", () => {
-        audio.playbackRate = Number(button.dataset.speed);
-        speeds.forEach((item) => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
-      });
+    speedBtn?.addEventListener("click", () => {
+      speedIndex = (speedIndex + 1) % SPEEDS.length;
+      const rate = SPEEDS[speedIndex];
+      audio.playbackRate = rate;
+      speedBtn.textContent = `${rate}x`;
     });
 
     audio.addEventListener("play", sync);
