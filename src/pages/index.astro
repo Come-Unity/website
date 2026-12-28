@@ -75,7 +75,7 @@ const jsonLd = {
         </h1>
         <p class="tagline">{SITE.tagline}</p>
         <div class="hero-actions">
-          <a class="btn btn-listen" href={SITE.listen}>Listen</a>
+          <a class="btn btn-listen" href="/episodes">Listen</a>
           {
             spotify && (
               <a class="icon-round" href={spotify.href} rel="noopener noreferrer" target="_blank" aria-label="Spotify">
@@ -183,12 +183,6 @@ const jsonLd = {
           ))
         }
       </div>
-      <p class="band-follow">
-        <a class="text-arrow" href={SITE.listen}>
-          Listen on listen.come-unity.us
-          <Icon name="arrow-right" />
-        </a>
-      </p>
     </div>
   </section>
 

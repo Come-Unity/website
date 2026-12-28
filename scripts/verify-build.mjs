@@ -94,7 +94,6 @@ const htmlFiles = (await exists(dist))
   : [];
 
 const hrefs = [];
-let sawListenLink = false;
 for (const file of htmlFiles) {
   const html = await readFile(file, "utf8");
   if (html.includes("urldefense.com")) {
@@ -106,18 +105,17 @@ for (const file of htmlFiles) {
   if (/Fraunces|turnstile|resend|cloudflare pages/i.test(html)) {
     fail(`Found retired v1/hosting markup in ${path.relative(dist, file)}`);
   }
-  if (html.includes("https://listen.come-unity.us/")) {
-    sawListenLink = true;
+  if (html.includes("listen.come-unity.us")) {
+    fail(`Found listen.come-unity.us in ${path.relative(dist, file)}`);
+  }
+  if (/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/i.test(html)) {
+    fail(`Found empty show-note paragraph in ${path.relative(dist, file)}`);
   }
 
   const matches = html.matchAll(/\b(?:href|src|poster)=["']([^"']+)["']/g);
   for (const match of matches) {
     hrefs.push({ file, url: match[1] });
   }
-}
-
-if (!sawListenLink) {
-  fail("Expected at least one link to https://listen.come-unity.us/");
 }
 
 for (const { file, url } of hrefs) {

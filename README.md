@@ -4,7 +4,7 @@ Official website for [come-unity.us](https://come-unity.us) — *Building commun
 
 This is the v2 site: a warm editorial redesign of the home, episodes, hosts, and recommend pages. Episode pages are generated from the podcast RSS feed at build time.
 
-`listen.come-unity.us` is a separate listening property. Links on this site keep pointing there, and episode pages also live on this website.
+Episode pages live on this website, and visitors can play each episode here.
 
 ## Local development
 
@@ -44,6 +44,7 @@ During the build, show notes are cleaned:
 - Outlook `urldefense.com` wrappers are unwrapped to the real target URL
 - Invisible zero-width characters around link text are removed
 - Only safe HTML is kept: `p`, `br`, `a`, `strong`, `em`, `ul`, `ol`, `li`
+- Empty paragraphs, leftover `<br>` tags, and extra blank lines are collapsed so show notes use normal paragraph spacing
 
 A daily GitHub Action (`.github/workflows/sync-rss.yml`) can ask Vercel to rebuild, so a newly published episode appears without a manual deploy. You can also run that workflow by hand from the Actions tab.
 
@@ -71,4 +72,4 @@ Production deploys should come from `main`. Preview deploys can come from pull r
 3. Run `npm run check`.
 4. Open a pull request. CI runs the same check on every pull request and on pushes to `main`.
 
-Please keep Listen links pointed at `https://listen.come-unity.us/`.
+Please keep Listen buttons pointed at the on-site `/episodes` pages.

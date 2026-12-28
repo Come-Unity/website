@@ -1,6 +1,6 @@
 ---
 import BrandIcon from "./BrandIcon.astro";
-import { SITE, SUBSCRIBE } from "../lib/site";
+import { SUBSCRIBE } from "../lib/site";
 
 const brandFor = (name: string) => {
   if (name === "Spotify") return "spotify";
@@ -11,7 +11,7 @@ const brandFor = (name: string) => {
 ---
 
 <div class="subscribe-row">
-  <a class="btn btn-secondary" href={SITE.listen} rel="noopener noreferrer" target="_blank">Listen</a>
+  <a class="btn btn-secondary" href="/episodes">Listen</a>
   {
     SUBSCRIBE.map((item) => (
       <a

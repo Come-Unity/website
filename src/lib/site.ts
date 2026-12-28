@@ -7,7 +7,6 @@ export const SITE = {
   url: "https://come-unity.us",
   email: "comeunitypodcast@gmail.com",
   rss: "https://anchor.fm/s/e9c0b7d4/podcast/rss",
-  listen: "https://listen.come-unity.us/",
   locale: "en_US",
 } as const;
 
