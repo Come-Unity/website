@@ -74,26 +74,26 @@ const jsonLd = {
             decoding="async"
           />
         </h1>
-        <p class="tagline">A podcast for bridging divides.</p>
+        <p class="tagline">{SITE.tagline}</p>
         <div class="hero-actions">
           <a class="btn btn-listen" href="/episodes">Listen</a>
           {
             spotify && (
-              <a class="hero-platform" href={spotify.href} rel="noopener noreferrer" target="_blank" aria-label="Spotify">
+              <a class="icon-round" href={spotify.href} rel="noopener noreferrer" target="_blank" aria-label="Spotify">
                 <BrandIcon name="spotify" />
               </a>
             )
           }
           {
             apple && (
-              <a class="hero-platform" href={apple.href} rel="noopener noreferrer" target="_blank" aria-label="Apple Podcasts">
+              <a class="icon-round" href={apple.href} rel="noopener noreferrer" target="_blank" aria-label="Apple Podcasts">
                 <BrandIcon name="apple" />
               </a>
             )
           }
           {
             youtube && (
-              <a class="hero-platform" href={youtube.href} rel="noopener noreferrer" target="_blank" aria-label="YouTube">
+              <a class="icon-round" href={youtube.href} rel="noopener noreferrer" target="_blank" aria-label="YouTube">
                 <BrandIcon name="youtube" />
               </a>
             )
@@ -104,41 +104,18 @@ const jsonLd = {
   </section>
 
   <section class="discover">
-    <div class="discover-wedge" aria-hidden="true"></div>
     <div class="discover-copy">
-      <div class="discover-copy-inner">
-        <h2 class="section-title">Discover the stories and experiences that connect us.</h2>
-        <p class="discover-lead">
-          Too often, our perception of others is shaped by second-hand narratives—what we read, hear, or
-          assume.
-        </p>
-        <p class="copy">
-          Here, we set those narratives aside and invite unity and understanding through genuine,
-          heartfelt conversation.
-        </p>
-        <ul class="discover-values">
-          <li>
-            <strong>Complexity</strong>
-            <span>People are more layered than the stories we inherit about them.</span>
-          </li>
-          <li>
-            <strong>Compassion</strong>
-            <span>Every conversation is a chance to meet someone with care.</span>
-          </li>
-          <li>
-            <strong>Curiosity</strong>
-            <span>We ask what shaped a person, a community, and a point of view.</span>
-          </li>
-        </ul>
-        <p class="copy">
-          Join our hosts and guests from across the Arizona East Valley as we sit with those details
-          together, and with the communities, cultures, and perspectives they represent.
-        </p>
-        <a class="text-arrow discover-next" href="#recent">
-          Explore recent conversations
-          <Icon name="arrow-right" />
-        </a>
-      </div>
+      <h2 class="section-title">Discover the stories and experiences that connect us.</h2>
+      <p class="copy">
+        Too often, our perception of others is shaped by second-hand narratives—what we read, hear, or
+        assume. Here, we set those narratives aside and invite unity and understanding through genuine,
+        heartfelt conversation.
+      </p>
+      <p class="copy">
+        Join our hosts and a wide array of guests as we dive into the details of our lives. Our goal is
+        to help ourselves and our listeners to see others with complexity, compassion, and curiosity
+        about their lives, and about the communities, cultures, and perspectives they represent.
+      </p>
     </div>
     <div class="discover-media">
       <img
@@ -165,7 +142,7 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="band band-ivory band-compact" id="recent">
+  <section class="band band-ivory band-compact">
     <div class="wrap">
       <div class="band-head">
         <h2 class="section-title">Recent episodes</h2>
@@ -236,7 +213,7 @@ const jsonLd = {
                   {host.name}
                   <span class="host-role">{host.role}</span>
                 </span>
-                <span class="bio-pill">
+                <span class="text-arrow text-arrow-light">
                   Read bio
                   <Icon name="arrow-right" />
                 </span>
@@ -266,13 +243,14 @@ const jsonLd = {
       </p>
       <div class="join-block">
         <h2 class="section-title">Come join us!</h2>
-        <p class="copy">If you'd like to recommend a guest, email us at:</p>
-        <div class="join-actions">
-          <a class="join-email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-          <a class="join-mail" href="/recommend" aria-label="Recommend a guest">
-            <Icon name="mail" />
-          </a>
-        </div>
+        <p class="copy">
+          Know someone in the East Valley whose story should be heard? Or would you like to sit down
+          with us yourself? We would love to hear from you.
+        </p>
+        <a class="email-link" href={`mailto:${SITE.email}`}>
+          <Icon name="mail" />
+          {SITE.email}
+        </a>
       </div>
     </div>
   </section>

@@ -41,12 +41,6 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <section class="page-intro page-intro-compact">
-    <div class="wrap">
-      <a class="breadcrumb" href="/#hosts">
-        <Icon name="arrow-left" />
-        Back to Hosts
-      </a>
-    </div>
     <div class="wrap host-story">
       <img
         class="portrait"
@@ -62,6 +56,10 @@ const jsonLd = {
         <h1 class="page-title">{host.name}</h1>
         {host.bio.map((paragraph) => <p class="copy">{paragraph}</p>)}
         <p class="cta-row">
+          <a class="text-arrow" href="/#hosts">
+            <Icon name="arrow-left" />
+            Hosts
+          </a>
           <a class="text-arrow" href="/episodes">
             Episodes
             <Icon name="arrow-right" />

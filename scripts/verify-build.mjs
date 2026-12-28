@@ -28,7 +28,6 @@ const REQUIRED_ASSETS = [
   "images/hero-microphone-still.webp",
   "images/faces-collage-still.webp",
   "images/logo-gradient.webp",
-  "images/logo-crest.webp",
   "images/social-share-og-1200x630.jpg",
   "images/host-ben-williams-photo.webp",
   "images/host-carey-bailey-photo.webp",
