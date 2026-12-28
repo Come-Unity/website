@@ -238,6 +238,17 @@ a:hover {
   color: inherit;
 }
 
+.site-header.is-overlay .brand {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.site-header.is-overlay.is-past-hero .brand {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .brand img.icon {
   width: 38px;
   height: 32px;

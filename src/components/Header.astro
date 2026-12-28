@@ -16,7 +16,13 @@ const isCurrent = (href: string) => {
 
 <header class:list={["site-header", overlay && "is-overlay"]} data-header>
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="Come, Unity home">
+    <a
+      class="brand"
+      href="/"
+      aria-label="Come, Unity home"
+      aria-hidden={overlay ? "true" : undefined}
+      tabindex={overlay ? -1 : undefined}
+    >
       <img
         class="icon"
         src="/images/icon-heart-handshake.webp"
@@ -66,10 +72,19 @@ const isCurrent = (href: string) => {
   });
 
   if (header?.classList.contains("is-overlay")) {
+    const brand = header.querySelector<HTMLAnchorElement>(".brand");
+    const hero = document.querySelector<HTMLElement>(".hero");
     const onScroll = () => {
       header.classList.toggle("is-scrolled", window.scrollY > 24);
+      const pastHero = hero !== null && hero.getBoundingClientRect().bottom <= header.offsetHeight;
+      header.classList.toggle("is-past-hero", pastHero);
+      if (!brand) return;
+      brand.toggleAttribute("aria-hidden", !pastHero);
+      if (pastHero) brand.removeAttribute("tabindex");
+      else brand.setAttribute("tabindex", "-1");
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
   }
 </script>
