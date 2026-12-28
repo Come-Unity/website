@@ -21,15 +21,20 @@ const EXPECTED_SLUGS = [
 ];
 
 const REQUIRED_ASSETS = [
-  "media/hero-microphone-loop-1920.mp4",
+  "media/hero-microphone-loop-1280.mp4",
   "media/hero-microphone-loop-1280.webm",
-  "media/faces-collage-loop-1920.mp4",
-  "images/hero-microphone-still-2048.jpg",
-  "images/faces-collage-still-1920x1080.jpg",
+  "media/faces-collage-loop-1440.mp4",
+  "media/faces-collage-loop-1440.webm",
+  "images/hero-microphone-still.webp",
+  "images/faces-collage-still.webp",
+  "images/logo-gradient.webp",
   "images/social-share-og-1200x630.jpg",
-  "images/host-ben-williams-photo-1600.jpg",
-  "images/host-carey-bailey-photo.jpg",
-  "images/host-zybrena-porter-photo-1440.jpg",
+  "images/host-ben-williams-photo.webp",
+  "images/host-carey-bailey-photo.webp",
+  "images/host-zybrena-porter-photo.webp",
+  "images/host-ben-williams-polaroid-cutout.webp",
+  "images/host-carey-bailey-polaroid-cutout.webp",
+  "images/host-zybrena-porter-polaroid-cutout.webp",
 ];
 
 const failures = [];
@@ -78,6 +83,9 @@ for (const slug of EXPECTED_SLUGS) {
   const flatFile = path.join(dist, "episodes", `${slug}.html`);
   if (!(await exists(dirFile)) && !(await exists(flatFile))) {
     fail(`Missing episode page for slug: ${slug}`);
+  }
+  if (!(await exists(path.join(dist, "images", "episodes", `${slug}.webp`)))) {
+    fail(`Missing optimized artwork for slug: ${slug}`);
   }
 }
 

@@ -99,21 +99,14 @@ async function loadEpisodes(): Promise<Episode[]> {
     );
   }
 
-  const showArtwork =
-    channel?.["itunes:image"]?.["@_href"] ?? "/images/logo-gradient.png";
-
   const usedSlugs = new Set<string>();
-  const episodes = items.map((item) => toEpisode(item, showArtwork, usedSlugs));
+  const episodes = items.map((item) => toEpisode(item, usedSlugs));
 
   episodes.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
   return episodes;
 }
 
-function toEpisode(
-  item: RssItem,
-  showArtwork: string,
-  usedSlugs: Set<string>,
-): Episode {
+function toEpisode(item: RssItem, usedSlugs: Set<string>): Episode {
   const guid = readGuid(item.guid);
   if (!guid) {
     throw new Error(`Episode "${item.title ?? "untitled"}" is missing a GUID.`);
@@ -167,7 +160,7 @@ function toEpisode(
     durationSeconds,
     audioUrl,
     audioType: item.enclosure?.["@_type"] || "audio/mpeg",
-    artworkUrl: item["itunes:image"]?.["@_href"] || showArtwork,
+    artworkUrl: `/images/episodes/${slug}.webp`,
     episodeNumber,
     season: historical ? null : season ?? 1,
     kind,

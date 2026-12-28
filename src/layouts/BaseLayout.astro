@@ -12,6 +12,7 @@ interface Props {
   type?: "website" | "article";
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   overlayHeader?: boolean;
+  preloadImage?: string;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
   type = "website",
   jsonLd,
   overlayHeader = false,
+  preloadImage,
 } = Astro.props;
 
 const canonical = absoluteUrl(canonicalPath === "/" ? "/" : canonicalPath.replace(/\/$/, ""));
@@ -39,6 +41,11 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/images/favicon.png" type="image/png" />
+    {
+      preloadImage && (
+        <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />
+      )
+    }
     <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
@@ -72,6 +79,7 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <Footer />
     <script>
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
       const pauseBackgroundVideos = () => {
         if (!reduceMotion.matches) return;
         document.querySelectorAll<HTMLVideoElement>("video[data-bg-video]").forEach((video) => {
@@ -79,8 +87,36 @@ const jsonLdBlocks = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           video.removeAttribute("autoplay");
         });
       };
+
+      const loadLazyVideo = (video: HTMLVideoElement) => {
+        if (video.dataset.loaded === "true" || reduceMotion.matches) return;
+        video.dataset.loaded = "true";
+        video.querySelectorAll<HTMLSourceElement>("source[data-src]").forEach((source) => {
+          source.src = source.dataset.src ?? "";
+        });
+        video.load();
+        video.play().catch(() => {});
+      };
+
       pauseBackgroundVideos();
       reduceMotion.addEventListener("change", pauseBackgroundVideos);
+
+      const lazyVideos = document.querySelectorAll<HTMLVideoElement>("video[data-lazy-video]");
+      if (lazyVideos.length && "IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              loadLazyVideo(entry.target as HTMLVideoElement);
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: "0px 0px", threshold: 0.25 },
+        );
+        lazyVideos.forEach((video) => observer.observe(video));
+      } else {
+        lazyVideos.forEach((video) => loadLazyVideo(video));
+      }
     </script>
   </body>
 </html>

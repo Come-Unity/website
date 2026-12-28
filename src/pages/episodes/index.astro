@@ -73,7 +73,14 @@ const jsonLd = {
               data-search={`${episode.title} ${episode.descriptionText}`.toLowerCase()}
             >
               <a href={`/episodes/${episode.slug}`}>
-                <img src={episode.artworkUrl} alt="" width="1400" height="1400" />
+                <img
+                  src={episode.artworkUrl}
+                  alt=""
+                  width="800"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                />
               </a>
               <div>
                 <p class="episode-kicker">

@@ -15,7 +15,7 @@ const jsonLd = {
   name: SITE.name,
   description: SITE.description,
   url: SITE.url,
-  image: `${SITE.url}/images/logo-gradient.png`,
+  image: `${SITE.url}/images/logo-gradient.webp`,
   webFeed: SITE.rss,
   author: {
     "@type": "Person",
@@ -24,14 +24,16 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout jsonLd={jsonLd} overlayHeader>
+<BaseLayout jsonLd={jsonLd} overlayHeader preloadImage="/images/hero-microphone-still.webp">
   <section class="hero">
     <img
       class="hero-still"
-      src="/images/hero-microphone-still-2048.jpg"
+      src="/images/hero-microphone-still.webp"
       alt=""
-      width="2048"
-      height="1152"
+      width="1600"
+      height="844"
+      fetchpriority="high"
+      decoding="async"
     />
     <video
       class="hero-media"
@@ -40,20 +42,23 @@ const jsonLd = {
       muted
       loop
       playsinline
-      poster="/images/hero-microphone-still-2048.jpg"
+      preload="metadata"
+      poster="/images/hero-microphone-still.webp"
       aria-hidden="true"
     >
       <source src="/media/hero-microphone-loop-1280.webm" type="video/webm" />
-      <source src="/media/hero-microphone-loop-1920.mp4" type="video/mp4" />
+      <source src="/media/hero-microphone-loop-1280.mp4" type="video/mp4" />
     </video>
     <div class="hero-scrim"></div>
     <div class="hero-inner">
       <div class="logo-badge">
         <img
-          src="/images/logo-gradient.png"
+          src="/images/logo-gradient.webp"
           alt="Come, Unity Podcast logo"
-          width="1200"
-          height="1200"
+          width="720"
+          height="720"
+          fetchpriority="high"
+          decoding="async"
         />
       </div>
       <div class="hero-copy">
@@ -63,6 +68,7 @@ const jsonLd = {
             alt="Come, Unity"
             width="495"
             height="229"
+            decoding="async"
           />
         </h1>
         <p class="tagline">{SITE.tagline}</p>
@@ -116,21 +122,25 @@ const jsonLd = {
     </div>
     <div class="discover-media">
       <img
-        src="/images/faces-collage-still-1920x1080.jpg"
+        src="/images/faces-collage-still.webp"
         alt=""
-        width="1920"
-        height="1080"
+        width="1440"
+        height="810"
+        loading="lazy"
+        decoding="async"
       />
       <video
         data-bg-video
-        autoplay
+        data-lazy-video
         muted
         loop
         playsinline
-        poster="/images/faces-collage-still-1920x1080.jpg"
+        preload="none"
+        poster="/images/faces-collage-still.webp"
         aria-hidden="true"
       >
-        <source src="/media/faces-collage-loop-1920.mp4" type="video/mp4" />
+        <source data-src="/media/faces-collage-loop-1440.webm" type="video/webm" />
+        <source data-src="/media/faces-collage-loop-1440.mp4" type="video/mp4" />
       </video>
     </div>
   </section>
@@ -145,7 +155,14 @@ const jsonLd = {
         {
           recent.map((episode) => (
             <a class="episode-row" href={`/episodes/${episode.slug}`}>
-              <img src={episode.artworkUrl} alt="" width="1400" height="1400" />
+              <img
+                src={episode.artworkUrl}
+                alt=""
+                width="800"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
               <div>
                 <p class="episode-kicker">
                   {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
@@ -175,10 +192,12 @@ const jsonLd = {
       <div class="host-polaroids">
         <figure class="host-polaroid">
           <img
-            src="/images/host-ben-williams-polaroid-cutout.png"
+            src="/images/host-ben-williams-polaroid-cutout.webp"
             alt="Polaroid portrait of Ben Williams"
-            width="938"
-            height="1031"
+            width="640"
+            height="703"
+            loading="lazy"
+            decoding="async"
           />
           <figcaption>
             Ben Williams
@@ -187,10 +206,12 @@ const jsonLd = {
         </figure>
         <figure class="host-polaroid">
           <img
-            src="/images/host-carey-bailey-polaroid-cutout.png"
+            src="/images/host-carey-bailey-polaroid-cutout.webp"
             alt="Polaroid portrait of Carey Bailey"
-            width="884"
-            height="1000"
+            width="640"
+            height="724"
+            loading="lazy"
+            decoding="async"
           />
           <figcaption>
             Carey Bailey
@@ -199,10 +220,12 @@ const jsonLd = {
         </figure>
         <figure class="host-polaroid">
           <img
-            src="/images/host-zybrena-porter-polaroid-cutout.png"
+            src="/images/host-zybrena-porter-polaroid-cutout.webp"
             alt="Polaroid portrait of Zybrena Porter"
-            width="879"
-            height="995"
+            width="640"
+            height="724"
+            loading="lazy"
+            decoding="async"
           />
           <figcaption>
             Zybrena Porter

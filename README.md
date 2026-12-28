@@ -22,7 +22,7 @@ Useful scripts:
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Start the local Astro server |
-| `npm run build` | Fetch the RSS feed, prepare host polaroids, and write a static site to `dist/` |
+| `npm run build` | Fetch the RSS feed, prepare host polaroids and episode artwork, and write a static site to `dist/` |
 | `npm run preview` | Preview the production build |
 | `npm run check` | Type-check, production build, and verify episode pages, cleaned links, sitemap, and internal links |
 
