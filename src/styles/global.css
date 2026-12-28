@@ -869,7 +869,6 @@ a:hover {
   font-weight: 700;
 }
 
-.guest-role,
 .guest-episode {
   display: block;
   margin-top: 0.25rem;
@@ -877,10 +876,6 @@ a:hover {
   font-size: 0.82rem;
   line-height: 1.4;
   letter-spacing: 0.01em;
-}
-
-.guest-role {
-  color: var(--tan);
 }
 
 .join-block {

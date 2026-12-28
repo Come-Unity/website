@@ -165,6 +165,17 @@ for (const { file, url } of hrefs) {
   }
 }
 
+const homeFile = path.join(dist, "index.html");
+if (await exists(homeFile)) {
+  const home = await readFile(homeFile, "utf8");
+  for (const name of ["Kathy Tilque", "Jessica Nicely", "Thomas Arbaugh", "Sharon Kotsonas"]) {
+    if (!home.includes(name)) fail(`Home guests strip is missing ${name}`);
+  }
+  if (home.includes("guest-role")) {
+    fail("Home guests strip should not show manual role blurbs");
+  }
+}
+
 if (failures.length) {
   console.error("Build verification failed:");
   for (const failure of failures) console.error(`- ${failure}`);

@@ -36,7 +36,6 @@ const { guests } = Astro.props;
               style={`transform: rotate(${index % 2 === 0 ? "-3deg" : "2.5deg"})`}
             />
             <span class="guest-name">{guest.name}</span>
-            <span class="guest-role">{guest.role}</span>
             <span class="guest-episode">
               {guest.episodeTitle}
               {guest.episodeCount > 1 ? ` · ${guest.episodeCount} episodes` : ""}

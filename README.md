@@ -48,6 +48,12 @@ During the build, show notes are cleaned:
 
 A daily GitHub Action (`.github/workflows/sync-rss.yml`) can ask Vercel to rebuild, so a newly published episode appears without a manual deploy. You can also run that workflow by hand from the Actions tab.
 
+To add a guest to the Home page strip, put a line in the Spotify episode description:
+
+`Guest: Jane Doe`
+
+For more than one guest, use `Guests: Jane Doe, John Smith`. A role after an em dash is ignored. The site reads that line, or a `<podcast:person role="guest">` tag if the feed includes one, and shows the guest name, episode artwork, and latest episode title.
+
 ## Vercel setup
 
 1. In the Vercel dashboard, import this GitHub repository.
