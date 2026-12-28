@@ -1,0 +1,42 @@
+---
+import { SITE, SUBSCRIBE } from "../lib/site";
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <img
+        class="wordmark"
+        src="/images/logo-wordmark-white.png"
+        alt="Come, Unity"
+        width="495"
+        height="229"
+      />
+      <p class="muted-light">{SITE.tagline}</p>
+      <p class="muted-light">
+        Prefer email? Write to us at{" "}
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+    </div>
+    <div>
+      <p><strong>Listen and subscribe</strong></p>
+      <p>
+        {
+          SUBSCRIBE.map((item, index) => (
+            <>
+              {index > 0 && " · "}
+              <a href={item.href} rel="noopener noreferrer" target="_blank">
+                {item.name}
+              </a>
+            </>
+          ))
+        }
+      </p>
+      <p>
+        <a href="/episodes">Episodes</a>
+        · <a href="/hosts">Hosts</a>
+        · <a href="/recommend">Recommend a guest</a>
+      </p>
+    </div>
+  </div>
+</footer>

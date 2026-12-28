@@ -1,0 +1,122 @@
+---
+interface Props {
+  src: string;
+  type?: string;
+  title: string;
+  variant?: "compact" | "full";
+}
+
+const { src, type = "audio/mpeg", title, variant = "full" } = Astro.props;
+const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class="player" data-audio-player data-variant={variant}>
+  <audio id={playerId} preload="metadata" controls>
+    <source src={src} type={type} />
+    <a href={src}>Download {title}</a>
+  </audio>
+  <div class="player-ui" hidden>
+    <div class="player-row">
+      <button class="play" type="button" data-play aria-label={`Play ${title}`}>Play</button>
+      {
+        variant === "full" && (
+          <>
+            <button type="button" data-back aria-label="Skip back 15 seconds">
+              −15s
+            </button>
+            <button type="button" data-forward aria-label="Skip forward 30 seconds">
+              +30s
+            </button>
+          </>
+        )
+      }
+      <span class="time" data-current>0:00</span>
+      <input data-seek type="range" min="0" max="1000" value="0" aria-label={`Seek ${title}`} />
+      <span class="time" data-duration>0:00</span>
+    </div>
+    <div class="player-row" style="margin-top: 0.65rem;">
+      <span class="meta">Speed</span>
+      <div class="speed-group" role="group" aria-label="Playback speed">
+        <button type="button" data-speed="1" aria-pressed="true">1x</button>
+        <button type="button" data-speed="1.25" aria-pressed="false">1.25x</button>
+        <button type="button" data-speed="1.5" aria-pressed="false">1.5x</button>
+        {
+          variant === "full" && (
+            <button type="button" data-speed="2" aria-pressed="false">
+              2x
+            </button>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function formatTime(seconds: number) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+    const whole = Math.floor(seconds);
+    const m = Math.floor(whole / 60);
+    const s = String(whole % 60).padStart(2, "0");
+    const h = Math.floor(m / 60);
+    if (h > 0) return `${h}:${String(m % 60).padStart(2, "0")}:${s}`;
+    return `${m}:${s}`;
+  }
+
+  function enhance(root: HTMLElement) {
+    const audio = root.querySelector("audio");
+    const ui = root.querySelector<HTMLElement>(".player-ui");
+    if (!audio || !ui) return;
+
+    audio.controls = false;
+    audio.removeAttribute("controls");
+    ui.hidden = false;
+
+    const playBtn = root.querySelector<HTMLButtonElement>("[data-play]");
+    const seek = root.querySelector<HTMLInputElement>("[data-seek]");
+    const current = root.querySelector("[data-current]");
+    const duration = root.querySelector("[data-duration]");
+    const back = root.querySelector<HTMLButtonElement>("[data-back]");
+    const forward = root.querySelector<HTMLButtonElement>("[data-forward]");
+    const speeds = [...root.querySelectorAll<HTMLButtonElement>("[data-speed]")];
+
+    const sync = () => {
+      if (playBtn) playBtn.textContent = audio.paused ? "Play" : "Pause";
+      if (current) current.textContent = formatTime(audio.currentTime);
+      if (duration) duration.textContent = formatTime(audio.duration || 0);
+      if (seek && audio.duration) {
+        seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+      }
+    };
+
+    playBtn?.addEventListener("click", () => {
+      if (audio.paused) void audio.play();
+      else audio.pause();
+    });
+    back?.addEventListener("click", () => {
+      audio.currentTime = Math.max(0, audio.currentTime - 15);
+    });
+    forward?.addEventListener("click", () => {
+      audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 30);
+    });
+    seek?.addEventListener("input", () => {
+      if (!audio.duration) return;
+      audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+    });
+    speeds.forEach((button) => {
+      button.addEventListener("click", () => {
+        audio.playbackRate = Number(button.dataset.speed);
+        speeds.forEach((item) => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
+      });
+    });
+
+    audio.addEventListener("play", sync);
+    audio.addEventListener("pause", sync);
+    audio.addEventListener("timeupdate", sync);
+    audio.addEventListener("loadedmetadata", sync);
+    audio.addEventListener("ended", sync);
+    sync();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-audio-player]").forEach(enhance);
+</script>

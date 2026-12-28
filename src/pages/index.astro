@@ -1,0 +1,191 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AudioPlayer from "../components/AudioPlayer.astro";
+import SubscribeLinks from "../components/SubscribeLinks.astro";
+import { getEpisodes, formatEpisodeDate } from "../lib/rss";
+import { SITE } from "../lib/site";
+
+const episodes = await getEpisodes();
+const latest = episodes[0];
+const recent = episodes.slice(1, 4);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "PodcastSeries",
+  name: SITE.name,
+  description: SITE.description,
+  url: SITE.url,
+  image: `${SITE.url}/images/logo-gradient.png`,
+  webFeed: SITE.rss,
+  author: {
+    "@type": "Person",
+    name: "Ben Williams",
+  },
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <img
+        class="hero-logo"
+        src="/images/logo-gradient.png"
+        alt="Come, Unity Podcast logo"
+        width="1200"
+        height="1200"
+      />
+      <div>
+        <h1>
+          <img
+            src="/images/logo-wordmark-white.png"
+            alt="Come, Unity"
+            width="495"
+            height="229"
+          />
+        </h1>
+        <p class="tagline">{SITE.tagline}</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/episodes">Listen to Episodes</a>
+          <a class="btn btn-secondary" href="/recommend">Recommend a Guest</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section story">
+    <div class="wrap">
+      <h2>Discover the stories and experiences that connect us.</h2>
+      <p>
+        Too often, our perception of others is shaped by second-hand narratives—what we read, hear, or
+        assume. Here, we set those narratives aside and invite unity and understanding through genuine,
+        heartfelt conversation.
+      </p>
+      <p>
+        Join our hosts and a wide array of guests as we dive into the details of our lives. Our goal is
+        to help ourselves and our listeners to see others with complexity, compassion, and curiosity
+        about their lives, and about the communities, cultures, and perspectives they represent.
+      </p>
+    </div>
+  </section>
+
+  {
+    latest && (
+      <section class="section section-blush">
+        <div class="wrap">
+          <h2>Latest episode</h2>
+          <article class="card featured">
+            <img
+              src={latest.artworkUrl}
+              alt=""
+              width="1400"
+              height="1400"
+            />
+            <div>
+              <span class="badge">{latest.badge}</span>
+              <h3>
+                <a href={`/episodes/${latest.slug}`}>{latest.title}</a>
+              </h3>
+              <p class="meta">
+                {formatEpisodeDate(latest.pubDate)} · {latest.durationLabel}
+              </p>
+              <p>{latest.descriptionText.slice(0, 220)}{latest.descriptionText.length > 220 ? "…" : ""}</p>
+              <AudioPlayer src={latest.audioUrl} type={latest.audioType} title={latest.title} variant="compact" />
+              <p>
+                <a href={`/episodes/${latest.slug}`}>Open the full episode page →</a>
+              </p>
+            </div>
+          </article>
+
+          {recent.length > 0 && (
+            <>
+              <h2 style="margin-top: 2.4rem;">Recent episodes</h2>
+              <div class="episode-grid">
+                {recent.map((episode) => (
+                  <a class="card episode-card" href={`/episodes/${episode.slug}`}>
+                    <img src={episode.artworkUrl} alt="" width="1400" height="1400" />
+                    <span class="badge">{episode.badge}</span>
+                    <h3>{episode.title}</h3>
+                    <p class="meta">
+                      {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
+                    </p>
+                  </a>
+                ))}
+              </div>
+              <p style="margin-top: 1.2rem;">
+                <a href="/episodes">Browse all episodes →</a>
+              </p>
+            </>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Subscribe</h2>
+      <p class="lede">Listen wherever you already get your podcasts.</p>
+      <SubscribeLinks />
+    </div>
+  </section>
+
+  <section class="dark-band">
+    <div class="wrap">
+      <h2>Meet the Hosts</h2>
+      <p>
+        Come, Unity is hosted by Ben Williams, founder and host. Carey Bailey and Zybrena Porter
+        helped launch the show as founding co-hosts for Season 1.
+      </p>
+      <div class="host-row">
+        <figure class="host-figure">
+          <img
+            src="/images/host-ben-williams-polaroid-cutout.png"
+            alt="Polaroid portrait of Ben Williams"
+            width="938"
+            height="1031"
+          />
+          <figcaption>
+            Ben Williams
+            <span>Founder & Host</span>
+          </figcaption>
+        </figure>
+        <figure class="host-figure">
+          <img
+            src="/images/host-carey-bailey-polaroid-cutout.png"
+            alt="Polaroid portrait of Carey Bailey"
+            width="884"
+            height="1000"
+          />
+          <figcaption>
+            Carey Bailey
+            <span>Founding Co-Host · Season 1</span>
+          </figcaption>
+        </figure>
+        <figure class="host-figure">
+          <img
+            src="/images/host-zybrena-porter-polaroid-cutout.png"
+            alt="Polaroid portrait of Zybrena Porter"
+            width="879"
+            height="995"
+          />
+          <figcaption>
+            Zybrena Porter
+            <span>Founding Co-Host · Season 1</span>
+          </figcaption>
+        </figure>
+      </div>
+      <a class="btn btn-primary" href="/hosts">Meet the hosts</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Come join us!</h2>
+      <p class="lede">
+        Know someone in the East Valley whose story should be heard? Or would you like to sit down
+        with us yourself? We would love to hear from you.
+      </p>
+      <a class="btn btn-primary" href="/recommend">Recommend a guest</a>
+    </div>
+  </section>
+</BaseLayout>

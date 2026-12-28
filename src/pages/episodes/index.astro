@@ -1,0 +1,130 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getEpisodes, formatEpisodeDate } from "../../lib/rss";
+import { SITE } from "../../lib/site";
+
+const episodes = await getEpisodes();
+const years = [...new Set(episodes.map((episode) => episode.year))].sort((a, b) => b - a);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "PodcastSeries",
+  name: SITE.name,
+  url: `${SITE.url}/episodes`,
+  webFeed: SITE.rss,
+};
+---
+
+<BaseLayout
+  title="Episodes"
+  description="Listen to every Come, Unity episode, including Season 1 conversations and the 2020 historical episodes."
+  canonicalPath="/episodes"
+  jsonLd={jsonLd}
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <h1>Episodes</h1>
+      <p class="lede">
+        Search by title or show notes, or filter by season and year. All {episodes.length} episodes
+        are listed below.
+      </p>
+
+      <form class="filters" data-episode-filters>
+        <label class="search-field">
+          <span class="meta">Search episodes</span>
+          <input
+            type="search"
+            name="q"
+            placeholder="Search titles and show notes"
+            autocomplete="off"
+          />
+        </label>
+        <div class="filter-pills" role="group" aria-label="Filter episodes">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="season-1" aria-pressed="false">Season 1</button>
+          <button type="button" data-filter="historical" aria-pressed="false">Historical (2020)</button>
+          {
+            years.map((year) => (
+              <button type="button" data-filter={`year-${year}`} aria-pressed="false">
+                {year}
+              </button>
+            ))
+          }
+        </div>
+      </form>
+
+      <div class="card empty-state" data-empty>
+        <p>No episodes match that search. Try another title, phrase, or filter.</p>
+      </div>
+
+      <div class="episode-list">
+        {
+          episodes.map((episode) => (
+            <article
+              class="card episode-list-item"
+              data-episode
+              data-kind={episode.kind}
+              data-year={String(episode.year)}
+              data-search={`${episode.title} ${episode.descriptionText}`.toLowerCase()}
+            >
+              <a href={`/episodes/${episode.slug}`}>
+                <img src={episode.artworkUrl} alt="" width="1400" height="1400" />
+              </a>
+              <div>
+                <span class="badge">{episode.badge}</span>
+                <h2 style="font-size: 1.3rem; margin: 0.4rem 0;">
+                  <a href={`/episodes/${episode.slug}`}>{episode.title}</a>
+                </h2>
+                <p class="meta">
+                  {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
+                </p>
+                <p>{episode.descriptionText.slice(0, 180)}{episode.descriptionText.length > 180 ? "…" : ""}</p>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-episode-filters]");
+  const search = form?.querySelector<HTMLInputElement>('input[type="search"]');
+  const buttons = [...(form?.querySelectorAll<HTMLButtonElement>("[data-filter]") ?? [])];
+  const items = [...document.querySelectorAll<HTMLElement>("[data-episode]")];
+  const empty = document.querySelector<HTMLElement>("[data-empty]");
+  let active = "all";
+
+  function apply() {
+    const query = (search?.value ?? "").trim().toLowerCase();
+    let visible = 0;
+    for (const item of items) {
+      const matchesQuery = !query || (item.dataset.search ?? "").includes(query);
+      const kind = item.dataset.kind;
+      const year = item.dataset.year;
+      const matchesFilter =
+        active === "all" ||
+        active === kind ||
+        active === `year-${year}`;
+      const show = matchesQuery && matchesFilter;
+      item.hidden = !show;
+      if (show) visible += 1;
+    }
+    empty?.classList.toggle("is-visible", visible === 0);
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      active = button.dataset.filter ?? "all";
+      buttons.forEach((item) => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
+      apply();
+    });
+  });
+
+  search?.addEventListener("input", apply);
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    apply();
+  });
+</script>
