@@ -1,0 +1,102 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { HOSTS } from "../../data/hosts";
+---
+
+<BaseLayout
+  title="Hosts"
+  description="Meet Ben Williams, founder and host of Come, Unity, and founding co-hosts Carey Bailey and Zybrena Porter."
+  canonicalPath="/hosts"
+>
+  <section class="page-intro">
+    <div class="wrap">
+      <h1 class="page-title">Hosts</h1>
+      <p class="lede">
+        Come, Unity is a community-building initiative in the Arizona East Valley. We cultivate unity,
+        understanding, camaraderie, and compassion through meaningful conversations. We work to
+        humanize individuals and the groups they represent by creating spaces for dialogue between
+        diverse groups within the Town of Gilbert and the surrounding East Valley.
+      </p>
+    </div>
+  </section>
+
+  <section class="hosts-page-band">
+    <div class="wrap">
+      <div class="host-polaroids">
+        {
+          HOSTS.map((host) =>
+            host.page ? (
+              <a class="host-polaroid host-polaroid-link" href={`/hosts/${host.slug}`}>
+                <img
+                  src={host.polaroid}
+                  alt={host.polaroidAlt}
+                  width={host.polaroidWidth}
+                  height={host.polaroidHeight}
+                  decoding="async"
+                />
+                <span class="host-caption">
+                  {host.name}
+                  <span class="host-role">{host.role}</span>
+                </span>
+                <span class="text-arrow text-arrow-light">
+                  Read bio
+                  <Icon name="arrow-right" />
+                </span>
+              </a>
+            ) : (
+              <figure class="host-polaroid">
+                <img
+                  src={host.polaroid}
+                  alt={host.polaroidAlt}
+                  width={host.polaroidWidth}
+                  height={host.polaroidHeight}
+                  decoding="async"
+                />
+                <figcaption>
+                  {host.name}
+                  <span>{host.role}</span>
+                </figcaption>
+              </figure>
+            ),
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-ivory">
+    <div class="wrap">
+      <h2 class="section-title">Founding Co-Hosts, Emeritus</h2>
+      <p class="lede">
+        Carey Bailey and Zybrena Porter helped launch Come, Unity and co-hosted the first 12 episodes.
+        Their care, curiosity, and courage set the tone for every conversation that followed. You can
+        meet them in <a class="text-link" href="/episodes/meet-the-hosts">Episode 1, Meet the Hosts</a>.
+      </p>
+
+      <div class="emeritus-grid" style="margin-top: 2rem;">
+        {
+          HOSTS.filter((host) => !host.page).map((host) => (
+            <article>
+              <img
+                class="portrait"
+                src={host.portrait}
+                alt={host.portraitAlt}
+                width={host.portraitWidth}
+                height={host.portraitHeight}
+                loading="lazy"
+                decoding="async"
+                style="width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 1rem;"
+              />
+              <h3 class="host-name" style="font-size: 1.8rem; margin: 0 0 0.4rem;">{host.name}</h3>
+              <p class="copy">
+                Founding co-host of Come, Unity. {host.name.split(" ")[0]} helped launch the podcast
+                and co-hosted the first 12 episodes.
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

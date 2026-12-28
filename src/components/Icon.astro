@@ -15,7 +15,9 @@ interface Props {
     | "menu"
     | "close"
     | "arrow-right"
-    | "arrow-left";
+    | "arrow-left"
+    | "chevron-down"
+    | "check";
   class?: string;
 }
 
@@ -153,4 +155,6 @@ const { name, class: className } = Astro.props;
       </>
     )
   }
+  {name === "chevron-down" && <path d="m6 9 6 6 6-6"></path>}
+  {name === "check" && <path d="M20 6 9 17l-5-5"></path>}
 </svg>

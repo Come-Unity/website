@@ -6,6 +6,12 @@ import { SITE } from "../../lib/site";
 
 const episodes = await getEpisodes();
 const years = [...new Set(episodes.map((episode) => episode.year))].sort((a, b) => b - a);
+const filters = [
+  { value: "all", label: "All episodes" },
+  { value: "season-1", label: "Season 1" },
+  { value: "historical", label: "Historical (2020)" },
+  ...years.map((year) => ({ value: `year-${year}`, label: String(year) })),
+];
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -41,15 +47,48 @@ const jsonLd = {
             autocomplete="off"
           />
         </label>
-        <label class="filter-select">
-          <span class="sr-only">Filter episodes</span>
-          <select data-filter-select>
-            <option value="all">All episodes</option>
-            <option value="season-1">Season 1</option>
-            <option value="historical">Historical (2020)</option>
-            {years.map((year) => <option value={`year-${year}`}>{year}</option>)}
-          </select>
-        </label>
+        <div class="filter-menu" data-filter-menu>
+          <input type="hidden" name="filter" value="all" data-filter-value />
+          <button
+            class="filter-trigger"
+            type="button"
+            id="episode-filter-button"
+            data-filter-trigger
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="episode-filter-list"
+          >
+            <span data-filter-label>All episodes</span>
+            <Icon name="chevron-down" />
+          </button>
+          <ul
+            class="filter-list"
+            id="episode-filter-list"
+            role="listbox"
+            aria-labelledby="episode-filter-button"
+            hidden
+            data-filter-list
+          >
+            {
+              filters.map((filter, index) => (
+                <li role="presentation">
+                  <button
+                    class="filter-option"
+                    type="button"
+                    role="option"
+                    id={`episode-filter-${filter.value}`}
+                    data-filter-option
+                    data-value={filter.value}
+                    aria-selected={index === 0 ? "true" : "false"}
+                  >
+                    <span>{filter.label}</span>
+                    <Icon name="check" />
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </form>
     </div>
   </section>
@@ -110,13 +149,19 @@ const jsonLd = {
 <script>
   const form = document.querySelector<HTMLFormElement>("[data-episode-filters]");
   const search = form?.querySelector<HTMLInputElement>('input[type="search"]');
-  const select = form?.querySelector<HTMLSelectElement>("[data-filter-select]");
+  const menu = form?.querySelector<HTMLElement>("[data-filter-menu]");
+  const trigger = form?.querySelector<HTMLButtonElement>("[data-filter-trigger]");
+  const list = form?.querySelector<HTMLElement>("[data-filter-list]");
+  const valueInput = form?.querySelector<HTMLInputElement>("[data-filter-value]");
+  const label = form?.querySelector<HTMLElement>("[data-filter-label]");
+  const options = [...(form?.querySelectorAll<HTMLButtonElement>("[data-filter-option]") ?? [])];
   const items = [...document.querySelectorAll<HTMLElement>("[data-episode]")];
   const empty = document.querySelector<HTMLElement>("[data-empty]");
+  let activeIndex = 0;
 
   function apply() {
     const query = (search?.value ?? "").trim().toLowerCase();
-    const active = select?.value ?? "all";
+    const active = valueInput?.value ?? "all";
     let visible = 0;
     for (const item of items) {
       const matchesQuery = !query || (item.dataset.search ?? "").includes(query);
@@ -130,7 +175,89 @@ const jsonLd = {
     empty?.classList.toggle("is-visible", visible === 0);
   }
 
-  select?.addEventListener("change", apply);
+  function setOpen(open: boolean) {
+    if (!menu || !trigger || !list) return;
+    menu.classList.toggle("is-open", open);
+    trigger.setAttribute("aria-expanded", open ? "true" : "false");
+    list.hidden = !open;
+    if (open) {
+      const selected = options.findIndex((option) => option.getAttribute("aria-selected") === "true");
+      focusOption(selected >= 0 ? selected : 0);
+    }
+  }
+
+  function focusOption(index: number) {
+    activeIndex = (index + options.length) % options.length;
+    options.forEach((option, optionIndex) => {
+      option.classList.toggle("is-active", optionIndex === activeIndex);
+      option.tabIndex = optionIndex === activeIndex ? 0 : -1;
+    });
+    options[activeIndex]?.focus();
+  }
+
+  function choose(option: HTMLButtonElement) {
+    const value = option.dataset.value ?? "all";
+    if (valueInput) valueInput.value = value;
+    if (label) label.textContent = option.querySelector("span")?.textContent ?? "All episodes";
+    options.forEach((item) => {
+      item.setAttribute("aria-selected", item === option ? "true" : "false");
+    });
+    setOpen(false);
+    trigger?.focus();
+    apply();
+  }
+
+  trigger?.addEventListener("click", () => {
+    setOpen(trigger.getAttribute("aria-expanded") !== "true");
+  });
+
+  trigger?.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      setOpen(true);
+    }
+  });
+
+  options.forEach((option, index) => {
+    option.tabIndex = -1;
+    option.addEventListener("click", () => choose(option));
+    option.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        focusOption(index + 1);
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        focusOption(index - 1);
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        focusOption(0);
+      } else if (event.key === "End") {
+        event.preventDefault();
+        focusOption(options.length - 1);
+      } else if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        choose(option);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        trigger?.focus();
+      } else if (event.key === "Tab") {
+        setOpen(false);
+      }
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!menu?.contains(event.target as Node)) setOpen(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && trigger?.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      trigger.focus();
+    }
+  });
+
   search?.addEventListener("input", apply);
   form?.addEventListener("submit", (event) => {
     event.preventDefault();

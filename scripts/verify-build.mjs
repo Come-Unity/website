@@ -89,6 +89,15 @@ for (const slug of EXPECTED_SLUGS) {
   }
 }
 
+const hostBio = path.join(dist, "hosts", "ben-williams", "index.html");
+const hostBioFlat = path.join(dist, "hosts", "ben-williams.html");
+if (!(await exists(hostBio)) && !(await exists(hostBioFlat))) {
+  fail("Missing host bio page for ben-williams");
+}
+if ((await exists(path.join(dist, "hosts", "carey-bailey", "index.html"))) || (await exists(path.join(dist, "hosts", "zybrena-porter", "index.html")))) {
+  fail("Emeritus hosts should not have bio pages yet");
+}
+
 const htmlFiles = (await exists(dist))
   ? (await walk(dist)).filter((file) => file.endsWith(".html"))
   : [];

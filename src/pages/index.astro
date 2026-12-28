@@ -3,6 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import BrandIcon from "../components/BrandIcon.astro";
 import Icon from "../components/Icon.astro";
 import { getEpisodes, formatEpisodeDate } from "../lib/rss";
+import { HOSTS } from "../data/hosts";
 import { SITE, SUBSCRIBE } from "../lib/site";
 
 const episodes = await getEpisodes();
@@ -190,54 +191,46 @@ const jsonLd = {
     <div class="wrap">
       <h2 class="section-title">Meet the Hosts</h2>
       <div class="host-polaroids">
-        <figure class="host-polaroid">
-          <img
-            src="/images/host-ben-williams-polaroid-cutout.webp"
-            alt="Polaroid portrait of Ben Williams"
-            width="640"
-            height="703"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>
-            Ben Williams
-            <span>Founder & Host</span>
-          </figcaption>
-        </figure>
-        <figure class="host-polaroid">
-          <img
-            src="/images/host-carey-bailey-polaroid-cutout.webp"
-            alt="Polaroid portrait of Carey Bailey"
-            width="640"
-            height="724"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>
-            Carey Bailey
-            <span>Founding Co-Host, Emeritus</span>
-          </figcaption>
-        </figure>
-        <figure class="host-polaroid">
-          <img
-            src="/images/host-zybrena-porter-polaroid-cutout.webp"
-            alt="Polaroid portrait of Zybrena Porter"
-            width="640"
-            height="724"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>
-            Zybrena Porter
-            <span>Founding Co-Host, Emeritus</span>
-          </figcaption>
-        </figure>
+        {
+          HOSTS.map((host) =>
+            host.page ? (
+              <a class="host-polaroid host-polaroid-link" href={`/hosts/${host.slug}`}>
+                <img
+                  src={host.polaroid}
+                  alt={host.polaroidAlt}
+                  width={host.polaroidWidth}
+                  height={host.polaroidHeight}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="host-caption">
+                  {host.name}
+                  <span class="host-role">{host.role}</span>
+                </span>
+                <span class="text-arrow text-arrow-light">
+                  Read bio
+                  <Icon name="arrow-right" />
+                </span>
+              </a>
+            ) : (
+              <figure class="host-polaroid">
+                <img
+                  src={host.polaroid}
+                  alt={host.polaroidAlt}
+                  width={host.polaroidWidth}
+                  height={host.polaroidHeight}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>
+                  {host.name}
+                  <span>{host.role}</span>
+                </figcaption>
+              </figure>
+            ),
+          )
+        }
       </div>
-      <p class="copy">
-        Ben Williams is a storyteller at heart, deeply connected to his faith, family, and the beauty
-        he finds in the world and people around him. A former Marine and civic leader, he hosts Come,
-        Unity to move past stereotypes and make room for stories that often go unheard.
-      </p>
       <p class="copy">
         Carey Bailey and Zybrena Porter are founding co-hosts, emeritus. They helped launch the show
         and co-hosted the first 12 episodes.

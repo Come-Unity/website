@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { hostsWithPages, type Host } from "../../data/hosts";
+import { SITE, absoluteUrl } from "../../lib/site";
+
+export function getStaticPaths() {
+  return hostsWithPages().map((host) => ({
+    params: { slug: host.slug },
+    props: { host },
+  }));
+}
+
+interface Props {
+  host: Host;
+}
+
+const { host } = Astro.props;
+const pageUrl = absoluteUrl(`/hosts/${host.slug}`);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: host.name,
+  jobTitle: host.role,
+  url: pageUrl,
+  image: host.portrait ? absoluteUrl(host.portrait) : undefined,
+  worksFor: {
+    "@type": "Organization",
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
+---
+
+<BaseLayout
+  title={host.name}
+  description={host.bio[0] ?? `${host.name}, ${host.role} of Come, Unity.`}
+  canonicalPath={`/hosts/${host.slug}`}
+  image={host.portrait}
+  jsonLd={jsonLd}
+>
+  <section class="page-intro page-intro-compact">
+    <div class="wrap host-story">
+      <img
+        class="portrait"
+        src={host.portrait ?? host.polaroid}
+        alt={host.portraitAlt ?? host.polaroidAlt}
+        width={host.portraitWidth ?? host.polaroidWidth}
+        height={host.portraitHeight ?? host.polaroidHeight}
+        fetchpriority="high"
+        decoding="async"
+      />
+      <div>
+        <p class="episode-kicker">{host.role}</p>
+        <h1 class="page-title">{host.name}</h1>
+        {host.bio.map((paragraph) => <p class="copy">{paragraph}</p>)}
+        <p class="cta-row">
+          <a class="text-arrow" href="/hosts">
+            <Icon name="arrow-left" />
+            Hosts
+          </a>
+          <a class="text-arrow" href="/episodes">
+            Episodes
+            <Icon name="arrow-right" />
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
