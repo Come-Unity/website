@@ -1,0 +1,69 @@
+---
+import Icon from "./Icon.astro";
+import type { GuestCard } from "../data/guests";
+
+interface Props {
+  guests: GuestCard[];
+}
+
+const { guests } = Astro.props;
+---
+
+{
+  guests.length > 0 && (
+    <div class="guest-block">
+      <div class="band-head guest-head">
+        <h2 class="section-title">Guests</h2>
+        <div class="guest-controls">
+          <button class="guest-scroll" type="button" data-guest-prev aria-label="Previous guests">
+            <Icon name="arrow-left" />
+          </button>
+          <button class="guest-scroll" type="button" data-guest-next aria-label="Next guests">
+            <Icon name="arrow-right" />
+          </button>
+        </div>
+      </div>
+      <div class="guest-strip" data-guest-strip tabindex="0" aria-label="Featured guests">
+        {guests.map((guest, index) => (
+          <a class="guest-card" href={`/episodes/${guest.episodeSlug}`}>
+            <img
+              src={guest.artworkUrl}
+              alt=""
+              width="800"
+              height="800"
+              loading="lazy"
+              decoding="async"
+              style={`transform: rotate(${index % 2 === 0 ? "-3deg" : "2.5deg"})`}
+            />
+            <span class="guest-name">{guest.name}</span>
+            <span class="guest-episode">
+              {guest.episodeTitle}
+              {guest.episodeCount > 1 ? ` · ${guest.episodeCount} episodes` : ""}
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<script>
+  const strip = document.querySelector<HTMLElement>("[data-guest-strip]");
+  const prev = document.querySelector<HTMLButtonElement>("[data-guest-prev]");
+  const next = document.querySelector<HTMLButtonElement>("[data-guest-next]");
+
+  function cardStep() {
+    const card = strip?.querySelector<HTMLElement>(".guest-card");
+    if (!strip || !card) return 240;
+    const styles = getComputedStyle(strip);
+    const gap = Number.parseFloat(styles.columnGap || styles.gap || "16") || 16;
+    return card.getBoundingClientRect().width + gap;
+  }
+
+  prev?.addEventListener("click", () => {
+    strip?.scrollBy({ left: -cardStep(), behavior: "smooth" });
+  });
+  next?.addEventListener("click", () => {
+    strip?.scrollBy({ left: cardStep(), behavior: "smooth" });
+  });
+</script>

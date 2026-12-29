@@ -1,0 +1,12 @@
+{
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/hosts",
+      "destination": "/#hosts",
+      "permanent": false
+    }
+  ]
+}

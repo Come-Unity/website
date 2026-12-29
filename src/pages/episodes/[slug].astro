@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import AudioPlayer from "../../components/AudioPlayer.astro";
+import Icon from "../../components/Icon.astro";
 import SubscribeLinks from "../../components/SubscribeLinks.astro";
 import {
   adjacentEpisodes,
@@ -58,52 +59,66 @@ const jsonLd = {
   type="article"
   jsonLd={jsonLd}
 >
-  <section class="page-hero">
+  <section class="page-intro page-intro-compact">
     <div class="wrap episode-detail">
       <img
         class="episode-art"
         src={episode.artworkUrl}
         alt={`Artwork for ${episode.title}`}
-        width="1400"
-        height="1400"
+        width="800"
+        height="800"
+        fetchpriority="high"
+        decoding="async"
       />
       <div>
-        <span class="badge">{episode.badge}</span>
-        <h1>{episode.title}</h1>
-        <p class="meta">
-          {formatEpisodeDate(episode.pubDate)} · {episode.durationLabel}
+        <p class="episode-kicker">{episode.badge}</p>
+        <h1 class="episode-heading">{episode.title}</h1>
+        <p class="episode-meta">
+          <span>
+            <Icon name="calendar" />
+            {formatEpisodeDate(episode.pubDate)}
+          </span>
+          <span>
+            <Icon name="clock" />
+            {episode.durationLabel}
+          </span>
         </p>
-        <AudioPlayer src={episode.audioUrl} type={episode.audioType} title={episode.title} variant="full" />
-        <p class="cta-row" style="margin-top: 1rem;">
-          <button class="btn btn-secondary" type="button" data-copy-link data-url={pageUrl}>
-            Copy link
-          </button>
-          <a class="btn btn-primary" href="/episodes">All episodes</a>
+        <AudioPlayer src={episode.audioUrl} type={episode.audioType} title={episode.title} />
+        <p class="cta-row">
+          <a class="text-arrow" href="/episodes">
+            All episodes
+            <Icon name="arrow-right" />
+          </a>
         </p>
-        <p class="form-status" data-copy-status hidden></p>
       </div>
     </div>
   </section>
 
-  <section class="section" style="padding-top: 0;">
+  <section class="band band-blush band-notes">
     <div class="wrap">
-      <h2>Show notes</h2>
+      <h2 class="notes-title">Show notes</h2>
       <div class="show-notes" set:html={episode.descriptionHtml} />
 
-      <h2 style="margin-top: 2.2rem;">Subscribe</h2>
+      <h2 class="notes-title">Subscribe</h2>
       <SubscribeLinks />
 
       <nav class="pager" aria-label="Episode navigation">
         {
           older ? (
-            <a href={`/episodes/${older.slug}`}>← Previous: {older.title}</a>
+            <a class="text-arrow" href={`/episodes/${older.slug}`}>
+              <Icon name="arrow-left" />
+              Previous
+            </a>
           ) : (
             <span></span>
           )
         }
         {
           newer ? (
-            <a href={`/episodes/${newer.slug}`}>Next: {newer.title} →</a>
+            <a class="text-arrow" href={`/episodes/${newer.slug}`}>
+              Next
+              <Icon name="arrow-right" />
+            </a>
           ) : (
             <span></span>
           )
@@ -112,25 +127,3 @@ const jsonLd = {
     </div>
   </section>
 </BaseLayout>
-
-<script>
-  const button = document.querySelector<HTMLButtonElement>("[data-copy-link]");
-  const status = document.querySelector<HTMLElement>("[data-copy-status]");
-  button?.addEventListener("click", async () => {
-    const url = button.dataset.url ?? window.location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      if (status) {
-        status.hidden = false;
-        status.dataset.kind = "success";
-        status.textContent = "Link copied.";
-      }
-    } catch {
-      if (status) {
-        status.hidden = false;
-        status.dataset.kind = "error";
-        status.textContent = "Could not copy the link. Copy it from the address bar instead.";
-      }
-    }
-  });
-</script>

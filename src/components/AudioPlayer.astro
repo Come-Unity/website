@@ -1,51 +1,73 @@
 ---
+import BrandIcon from "./BrandIcon.astro";
+import Icon from "./Icon.astro";
+import { SUBSCRIBE } from "../lib/site";
+
 interface Props {
   src: string;
   type?: string;
   title: string;
-  variant?: "compact" | "full";
 }
 
-const { src, type = "audio/mpeg", title, variant = "full" } = Astro.props;
+const { src, type = "audio/mpeg", title } = Astro.props;
 const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
+const platforms = SUBSCRIBE.filter((item) => item.name !== "RSS");
 ---
 
-<div class="player" data-audio-player data-variant={variant}>
+<div class="player" data-audio-player data-title={title}>
   <audio id={playerId} preload="metadata" controls>
     <source src={src} type={type} />
     <a href={src}>Download {title}</a>
   </audio>
   <div class="player-ui" hidden>
-    <div class="player-row">
-      <button class="play" type="button" data-play aria-label={`Play ${title}`}>Play</button>
-      {
-        variant === "full" && (
-          <>
-            <button type="button" data-back aria-label="Skip back 15 seconds">
-              −15s
-            </button>
-            <button type="button" data-forward aria-label="Skip forward 30 seconds">
-              +30s
-            </button>
-          </>
-        )
-      }
-      <span class="time" data-current>0:00</span>
-      <input data-seek type="range" min="0" max="1000" value="0" aria-label={`Seek ${title}`} />
-      <span class="time" data-duration>0:00</span>
+    <div class="player-main">
+      <button class="player-play" type="button" data-play aria-label={`Play ${title}`}>
+        <span data-icon-play><Icon name="play" class="icon-play" /></span>
+        <span data-icon-pause class="is-hidden"><Icon name="pause" /></span>
+      </button>
+      <div class="player-track">
+        <input data-seek type="range" min="0" max="1000" value="0" aria-label={`Seek ${title}`} />
+        <div class="player-times">
+          <span class="time" data-current>0:00</span>
+          <span class="time" data-duration>0:00</span>
+        </div>
+      </div>
     </div>
-    <div class="player-row" style="margin-top: 0.65rem;">
-      <span class="meta">Speed</span>
-      <div class="speed-group" role="group" aria-label="Playback speed">
-        <button type="button" data-speed="1" aria-pressed="true">1x</button>
-        <button type="button" data-speed="1.25" aria-pressed="false">1.25x</button>
-        <button type="button" data-speed="1.5" aria-pressed="false">1.5x</button>
+    <div class="player-controls">
+      <button class="icon-btn" type="button" data-skip="-15" aria-label="Skip back 15 seconds">
+        <Icon name="skip-back" />
+      </button>
+      <button class="icon-btn" type="button" data-skip="15" aria-label="Skip forward 15 seconds">
+        <Icon name="skip-forward" />
+      </button>
+      <button class="speed-toggle" type="button" data-speed aria-label="Playback speed">1x</button>
+      <div class="volume-control">
+        <button class="icon-btn" type="button" data-mute aria-label="Mute">
+          <span data-icon-volume><Icon name="volume" /></span>
+          <span data-icon-muted class="is-hidden"><Icon name="volume-off" /></span>
+        </button>
+        <input data-volume type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+      </div>
+      <button class="icon-btn" type="button" data-share aria-label="Share this episode">
+        <Icon name="share" />
+      </button>
+      <div class="player-platforms">
         {
-          variant === "full" && (
-            <button type="button" data-speed="2" aria-pressed="false">
-              2x
-            </button>
-          )
+          platforms.map((item) => (
+            <a
+              class="platform-btn"
+              href={item.href}
+              rel="noopener noreferrer"
+              target="_blank"
+              aria-label={item.name}
+            >
+              <BrandIcon
+                name={
+                  item.name === "Spotify" ? "spotify" : item.name === "YouTube" ? "youtube" : "apple"
+                }
+              />
+            </a>
+          ))
         }
       </div>
     </div>
@@ -53,6 +75,8 @@ const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
 </div>
 
 <script>
+  const SPEEDS = [1, 1.25, 1.5, 2];
+
   function formatTime(seconds: number) {
     if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
     const whole = Math.floor(seconds);
@@ -72,20 +96,37 @@ const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
     audio.removeAttribute("controls");
     ui.hidden = false;
 
+    const title = root.dataset.title ?? "episode";
     const playBtn = root.querySelector<HTMLButtonElement>("[data-play]");
+    const playIcon = root.querySelector<HTMLElement>("[data-icon-play]");
+    const pauseIcon = root.querySelector<HTMLElement>("[data-icon-pause]");
     const seek = root.querySelector<HTMLInputElement>("[data-seek]");
     const current = root.querySelector("[data-current]");
     const duration = root.querySelector("[data-duration]");
-    const back = root.querySelector<HTMLButtonElement>("[data-back]");
-    const forward = root.querySelector<HTMLButtonElement>("[data-forward]");
-    const speeds = [...root.querySelectorAll<HTMLButtonElement>("[data-speed]")];
+    const speedBtn = root.querySelector<HTMLButtonElement>("[data-speed]");
+    const muteBtn = root.querySelector<HTMLButtonElement>("[data-mute]");
+    const volumeIcon = root.querySelector<HTMLElement>("[data-icon-volume]");
+    const mutedIcon = root.querySelector<HTMLElement>("[data-icon-muted]");
+    const volume = root.querySelector<HTMLInputElement>("[data-volume]");
+    const shareBtn = root.querySelector<HTMLButtonElement>("[data-share]");
+    let speedIndex = 0;
 
     const sync = () => {
-      if (playBtn) playBtn.textContent = audio.paused ? "Play" : "Pause";
+      const playing = !audio.paused;
+      playBtn?.setAttribute("aria-label", playing ? `Pause ${title}` : `Play ${title}`);
+      playIcon?.classList.toggle("is-hidden", playing);
+      pauseIcon?.classList.toggle("is-hidden", !playing);
+      const muted = audio.muted || audio.volume === 0;
+      muteBtn?.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+      volumeIcon?.classList.toggle("is-hidden", muted);
+      mutedIcon?.classList.toggle("is-hidden", !muted);
+      if (volume) volume.value = String(audio.muted ? 0 : audio.volume);
       if (current) current.textContent = formatTime(audio.currentTime);
       if (duration) duration.textContent = formatTime(audio.duration || 0);
       if (seek && audio.duration) {
-        seek.value = String(Math.round((audio.currentTime / audio.duration) * 1000));
+        const value = Math.round((audio.currentTime / audio.duration) * 1000);
+        seek.value = String(value);
+        seek.style.setProperty("--progress", `${value / 10}%`);
       }
     };
 
@@ -93,29 +134,61 @@ const playerId = `player-${Math.random().toString(36).slice(2, 9)}`;
       if (audio.paused) void audio.play();
       else audio.pause();
     });
-    back?.addEventListener("click", () => {
-      audio.currentTime = Math.max(0, audio.currentTime - 15);
-    });
-    forward?.addEventListener("click", () => {
-      audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 30);
-    });
     seek?.addEventListener("input", () => {
       if (!audio.duration) return;
       audio.currentTime = (Number(seek.value) / 1000) * audio.duration;
+      seek.style.setProperty("--progress", `${Number(seek.value) / 10}%`);
     });
-    speeds.forEach((button) => {
+    speedBtn?.addEventListener("click", () => {
+      speedIndex = (speedIndex + 1) % SPEEDS.length;
+      const rate = SPEEDS[speedIndex];
+      audio.playbackRate = rate;
+      speedBtn.textContent = `${rate}x`;
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-skip]").forEach((button) => {
       button.addEventListener("click", () => {
-        audio.playbackRate = Number(button.dataset.speed);
-        speeds.forEach((item) => item.setAttribute("aria-pressed", item === button ? "true" : "false"));
+        const delta = Number(button.dataset.skip ?? 0);
+        audio.currentTime = Math.min(Math.max(audio.currentTime + delta, 0), audio.duration || 0);
       });
+    });
+    muteBtn?.addEventListener("click", () => {
+      audio.muted = !audio.muted;
+      if (!audio.muted && audio.volume === 0) audio.volume = 0.8;
+      sync();
+    });
+    volume?.addEventListener("input", () => {
+      audio.volume = Number(volume.value);
+      audio.muted = audio.volume === 0;
+      sync();
+    });
+    shareBtn?.addEventListener("click", async () => {
+      const url = window.location.href;
+      try {
+        if (navigator.share) await navigator.share({ title, url });
+        else await navigator.clipboard.writeText(url);
+      } catch {
+        /* Share cancelled. */
+      }
     });
 
     audio.addEventListener("play", sync);
     audio.addEventListener("pause", sync);
     audio.addEventListener("timeupdate", sync);
     audio.addEventListener("loadedmetadata", sync);
+    audio.addEventListener("volumechange", sync);
     audio.addEventListener("ended", sync);
     sync();
+
+    const shouldPlay = new URLSearchParams(window.location.search).get("play") === "1";
+    if (shouldPlay) {
+      const startPlayback = () => {
+        void audio.play().catch(() => {
+          playBtn?.focus();
+        });
+      };
+      if (audio.readyState >= 2) startPlayback();
+      else audio.addEventListener("canplay", startPlayback, { once: true });
+    }
   }
 
   document.querySelectorAll<HTMLElement>("[data-audio-player]").forEach(enhance);

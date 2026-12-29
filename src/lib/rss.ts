@@ -25,6 +25,7 @@ export interface Episode {
   kind: EpisodeKind;
   badge: string;
   explicit: boolean;
+  guests: string[];
 }
 
 interface RssItem {
@@ -39,7 +40,15 @@ interface RssItem {
   "itunes:episodeType"?: string;
   "itunes:image"?: { "@_href"?: string };
   "itunes:explicit"?: string | boolean;
+  "podcast:person"?: RssPerson | RssPerson[];
 }
+
+type RssPerson =
+  | string
+  | {
+      "#text"?: string;
+      "@_role"?: string;
+    };
 
 const SLUGS = slugMap as Record<string, string>;
 
@@ -82,7 +91,7 @@ async function loadEpisodes(): Promise<Episode[]> {
     ignoreAttributes: false,
     attributeNamePrefix: "@_",
     trimValues: false,
-    isArray: (name) => name === "item",
+    isArray: (name) => name === "item" || name === "podcast:person",
     stopNodes: ["*.description", "description"],
     processEntities: true,
   });
@@ -99,21 +108,14 @@ async function loadEpisodes(): Promise<Episode[]> {
     );
   }
 
-  const showArtwork =
-    channel?.["itunes:image"]?.["@_href"] ?? "/images/logo-gradient.png";
-
   const usedSlugs = new Set<string>();
-  const episodes = items.map((item) => toEpisode(item, showArtwork, usedSlugs));
+  const episodes = items.map((item) => toEpisode(item, usedSlugs));
 
   episodes.sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime());
   return episodes;
 }
 
-function toEpisode(
-  item: RssItem,
-  showArtwork: string,
-  usedSlugs: Set<string>,
-): Episode {
+function toEpisode(item: RssItem, usedSlugs: Set<string>): Episode {
   const guid = readGuid(item.guid);
   if (!guid) {
     throw new Error(`Episode "${item.title ?? "untitled"}" is missing a GUID.`);
@@ -167,13 +169,71 @@ function toEpisode(
     durationSeconds,
     audioUrl,
     audioType: item.enclosure?.["@_type"] || "audio/mpeg",
-    artworkUrl: item["itunes:image"]?.["@_href"] || showArtwork,
+    artworkUrl: `/images/episodes/${slug}.webp`,
     episodeNumber,
     season: historical ? null : season ?? 1,
     kind,
     badge,
     explicit: String(item["itunes:explicit"] ?? "false").toLowerCase() === "true",
+    guests: uniqueNames([
+      ...guestNamesFromDescription(descriptionHtml),
+      ...guestNamesFromPeople(item["podcast:person"]),
+    ]),
   };
+}
+
+export function guestNamesFromDescription(htmlOrText: string): string[] {
+  const text = htmlOrText
+    .replace(/<\/p>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ");
+  const names: string[] = [];
+  for (const match of text.matchAll(/(?:^|\n)\s*Guests?:\s*([^\n]+)/gi)) {
+    names.push(...splitGuestNames(match[1] ?? ""));
+  }
+  return uniqueNames(names);
+}
+
+function guestNamesFromPeople(people: RssItem["podcast:person"]): string[] {
+  const list = people ? (Array.isArray(people) ? people : [people]) : [];
+  return uniqueNames(
+    list.flatMap((person) => {
+      if (typeof person === "string") return [];
+      const role = String(person["@_role"] ?? "").toLowerCase();
+      if (role && role !== "guest") return [];
+      if (!role) return [];
+      const name = cleanGuestName(String(person["#text"] ?? ""));
+      return name ? [name] : [];
+    }),
+  );
+}
+
+function splitGuestNames(value: string): string[] {
+  return value
+    .split(/\s*(?:,|;|\/|\band\b)\s*/i)
+    .map(cleanGuestName)
+    .filter(Boolean);
+}
+
+function cleanGuestName(value: string): string {
+  return value
+    .replace(/\s*[—–]\s*.+$/, "")
+    .replace(/\s+-\s+.+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function uniqueNames(names: string[]): string[] {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const name of names) {
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(name);
+  }
+  return unique;
 }
 
 function uniqueSlug(guid: string, title: string, usedSlugs: Set<string>): string {

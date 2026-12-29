@@ -202,7 +202,22 @@ export function cleanShowNotes(html: string): string {
     if (open !== "span") output.push(`</${open}>`);
   }
 
-  return output.join("").replace(/(<br>\s*){3,}/g, "<br><br>").trim();
+  return collapseShowNoteSpacing(output.join(""));
+}
+
+function collapseShowNoteSpacing(html: string): string {
+  let next = html.replace(/(?:<br\s*\/?>\s*){2,}/gi, "<br>");
+
+  next = next.replace(/<p>([\s\S]*?)<\/p>/gi, (_, inner: string) => {
+    const cleaned = inner
+      .replace(/^(?:\s|<br\s*\/?>)+/gi, "")
+      .replace(/(?:\s|<br\s*\/?>)+$/gi, "")
+      .replace(/&nbsp;/gi, " ")
+      .trim();
+    return cleaned ? `<p>${cleaned}</p>` : "";
+  });
+
+  return next.replace(/(?:<br\s*\/?>\s*){2,}/gi, "<br>").trim();
 }
 
 export function htmlToPlainText(html: string): string {

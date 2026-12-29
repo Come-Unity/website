@@ -1,34 +1,52 @@
 ---
+import Icon from "./Icon.astro";
 import { NAV } from "../lib/site";
 
+interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => {
+  const hrefPath = href.split("#")[0] || "/";
+  return hrefPath !== "/" && (path === hrefPath || path.startsWith(`${hrefPath}/`));
+};
 ---
 
-<header class="site-header">
+<header class:list={["site-header", overlay && "is-overlay"]} data-header>
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="Come, Unity home">
+    <a
+      class="brand"
+      href="/"
+      aria-label="Come, Unity home"
+      aria-hidden={overlay ? "true" : undefined}
+      tabindex={overlay ? -1 : undefined}
+    >
       <img
         class="icon"
-        src="/images/icon-heart-handshake.png"
+        src="/images/icon-heart-handshake.webp"
         alt=""
-        width="1490"
-        height="1239"
+        width="96"
+        height="80"
+        decoding="async"
       />
       <img
         class="wordmark"
-        src="/images/logo-wordmark-black.png"
+        src="/images/logo-wordmark-white.png"
         alt="Come, Unity"
-        width="496"
+        width="495"
         height="229"
       />
     </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-      Menu
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span data-icon-menu><Icon name="menu" /></span>
+      <span data-icon-close class="is-hidden"><Icon name="close" /></span>
     </button>
     <nav class="nav" id="site-nav" aria-label="Primary">
       {
         NAV.map((item) => (
-          <a href={item.href} aria-current={path === item.href || path.startsWith(`${item.href}/`) ? "page" : undefined}>
+          <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
             {item.label}
           </a>
         ))
@@ -38,10 +56,35 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 </header>
 
 <script>
-  const toggle = document.querySelector(".nav-toggle");
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
   const nav = document.querySelector("#site-nav");
+  const menuIcon = toggle?.querySelector("[data-icon-menu]");
+  const closeIcon = toggle?.querySelector("[data-icon-close]");
+
   toggle?.addEventListener("click", () => {
     const open = nav?.classList.toggle("is-open");
+    header?.classList.toggle("is-open", Boolean(open));
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuIcon?.classList.toggle("is-hidden", Boolean(open));
+    closeIcon?.classList.toggle("is-hidden", !open);
   });
+
+  if (header?.classList.contains("is-overlay")) {
+    const brand = header.querySelector<HTMLAnchorElement>(".brand");
+    const hero = document.querySelector<HTMLElement>(".hero");
+    const onScroll = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 24);
+      const pastHero = hero !== null && hero.getBoundingClientRect().bottom <= header.offsetHeight;
+      header.classList.toggle("is-past-hero", pastHero);
+      if (!brand) return;
+      brand.toggleAttribute("aria-hidden", !pastHero);
+      if (pastHero) brand.removeAttribute("tabindex");
+      else brand.setAttribute("tabindex", "-1");
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+  }
 </script>

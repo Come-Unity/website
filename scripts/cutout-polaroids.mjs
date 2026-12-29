@@ -59,7 +59,10 @@ for (const file of files) {
     }
   }
 
-  const output = path.join(images, file.replace(".png", "-cutout.png"));
-  await sharp(data, { raw: { width, height, channels: 4 } }).png().toFile(output);
+  const output = path.join(images, file.replace(".png", "-cutout.webp"));
+  await sharp(data, { raw: { width, height, channels: 4 } })
+    .resize({ width: 640, withoutEnlargement: true })
+    .webp({ quality: 76, alphaQuality: 80, effort: 5 })
+    .toFile(output);
   console.log(`Wrote ${path.relative(root, output)}`);
 }
